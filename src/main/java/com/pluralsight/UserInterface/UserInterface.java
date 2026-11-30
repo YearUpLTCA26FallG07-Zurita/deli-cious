@@ -1,17 +1,19 @@
 package com.pluralsight.UserInterface;
 
+import com.pluralsight.DeliDataManager.Ingredients;
 import com.pluralsight.StoreProduct.Order;
 
 public class UserInterface {
     private boolean running = true;
-    private Order CustomerOrder;
+    private Order CustomerOrder = new Order();
+    private Ingredients inventory = new Ingredients();
 
     public UserInterface() {
     }
 
     private void init() {
         //todo filewriter and bonus filereader go here
-        System.out.println("[init loaded]");
+
     }
 
     public void display() {
@@ -46,7 +48,7 @@ public class UserInterface {
 
     private void processNewOrder() {
 
-        System.out.println("""
+        System.out.println(TextColors.BORDER() + """
                 What would you like to order today?
                 
                 1) Sandwich
@@ -55,15 +57,23 @@ public class UserInterface {
                 
                 4) View Signature Combos
                 
-                0) Return to Main Menu""");
+                0) Return to Main Menu\n""" + TextColors.BORDER());
 
         int command = Console.promptForInt("Enter your command"); //todo update with COMMAND
 
         switch (command) {
             case 1 -> {
+                //todo BONUS: add warning asking if user has allergies. Then only show safe ingredients.
+
                 while (running) {
-                    System.out.println("""
-                            Select the type of bread you want:""");
+                    System.out.println("Select the type of bread you want:");
+                    System.out.println("-------------------------------------");
+                    for (int i = 0; i < inventory.getBreads().size(); i++){                                             // Program iterates through list in the event
+                        System.out.printf("%d) ", i + 1);
+                        System.out.println(inventory.getBreads().get(i));                                               // that new ingredients are added/removed.
+                    }
+                    System.out.println("-------------------------------------");
+                    String bread = Console.promptForString("Enter your selection:");
                 }
             }
         }

@@ -13,7 +13,7 @@ public class Ingredients {
 
     public Ingredients() {
         breads.addAll(Arrays.asList(
-                "White", "Wheat", "Rye", "Wrap"));
+                "White Bread", "Wheat Bread", "Rye Bread", "Wrap"));
         meats.addAll(Arrays.asList(
                 "Steak", "Ham", "Salami", "Roast Beef", "Chicken", "Bacon"));
         cheeses.addAll(Arrays.asList(
@@ -33,4 +33,5 @@ public class Ingredients {
     public ArrayList<String> getRegularToppings() {return regularToppings;}
 
     public ArrayList<String> getSauces() {return sauces;}
+
 }
