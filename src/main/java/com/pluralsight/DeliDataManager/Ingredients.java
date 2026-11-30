@@ -4,16 +4,31 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 public class Ingredients {
-
     private final ArrayList<String> breads = new ArrayList<>();
     private final ArrayList<String> meats = new ArrayList<>();
     private final ArrayList<String> cheeses = new ArrayList<>();
     private final ArrayList<String> regularToppings = new ArrayList<>();
     private final ArrayList<String> sauces = new ArrayList<>();
 
+    private String name;
+    private double calories;
+    private boolean isGlutenFree;
+    private boolean isDairyFree;
+
+    public Ingredients(String name, double calories, boolean isGlutenFree, boolean isDairyFree) {
+        this.name = name;
+        this.calories = calories;
+        this.isGlutenFree = isGlutenFree;
+        this.isDairyFree = isDairyFree;
+    }
+
     public Ingredients() {
+
         breads.addAll(Arrays.asList(
-                "White Bread", "Wheat Bread", "Rye Bread", "Wrap"));
+               // new Ingredients("White Bread", ),
+                "Wheat Bread",
+                "Rye Bread",
+                "Wrap"));
         meats.addAll(Arrays.asList(
                 "Steak", "Ham", "Salami", "Roast Beef", "Chicken", "Bacon"));
         cheeses.addAll(Arrays.asList(

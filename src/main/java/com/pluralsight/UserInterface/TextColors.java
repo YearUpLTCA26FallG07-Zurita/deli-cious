@@ -2,6 +2,7 @@ package com.pluralsight.UserInterface;
 
 public class TextColors {
 
+    static String RESET = "\u001B[0m";
     //todo TITLE:                   color = ... , text = DELIcious ASCII Logo
 
     // Generic Text Formatting
@@ -25,7 +26,11 @@ public class TextColors {
     }
 
     //todo INSTRUCTION:             color = ...
+
     //todo COMMAND:                 color = ... , text = "Enter your command"
+    public static int ENTER_YOUR_COMMAND() {
+        return Console.promptForInt("\u001B[38;2;255;190;0m" + "Enter your command: " + RESET);
+    }
 
     // Input Response Formatting
     //todo ERROR:                   color = ...

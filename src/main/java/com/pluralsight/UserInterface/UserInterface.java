@@ -30,9 +30,10 @@ public class UserInterface {
                     2) View Favorites Menu
                     3) Lookup A Receipt
                     
-                    0) Exit Application""");
+                    0) Exit Application
+                    """);
 
-            int command = Console.promptForInt("Enter your command: "); //todo update with COMMAND
+            int command = TextColors.ENTER_YOUR_COMMAND();
 
             switch (command) {
                 case 1 -> processNewOrder();
@@ -57,15 +58,27 @@ public class UserInterface {
                 
                 4) View Signature Combos
                 
-                0) Return to Main Menu\n""" + TextColors.BORDER());
+                0) Return to Main Menu
+                """);
 
-        int command = Console.promptForInt("Enter your command"); //todo update with COMMAND
+        int command = TextColors.ENTER_YOUR_COMMAND();
+        TextColors.BORDER();
 
         switch (command) {
             case 1 -> {
                 //todo BONUS: add warning asking if user has allergies. Then only show safe ingredients.
 
                 while (running) {
+                    System.out.println("""
+                            What size of bread would you like?
+                            
+                            1) Small   (4")
+                            2) Medium  (8")
+                            3) Large   (12")
+                            """);
+
+                    int sandwichSize = TextColors.ENTER_YOUR_COMMAND();
+
                     System.out.println("Select the type of bread you want:");
                     System.out.println("-------------------------------------");
                     for (int i = 0; i < inventory.getBreads().size(); i++){                                             // Program iterates through list in the event
