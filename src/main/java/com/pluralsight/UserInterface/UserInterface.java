@@ -1,7 +1,10 @@
 package com.pluralsight.UserInterface;
 
+import com.pluralsight.StoreProduct.Order;
+
 public class UserInterface {
     private boolean running = true;
+    private Order CustomerOrder;
 
     public UserInterface() {
     }
@@ -15,6 +18,7 @@ public class UserInterface {
         while (running) {
             init();
             //todo COLOR: update with TITLE
+
             System.out.println("Welcome to DELI");
 
             System.out.println("""
@@ -38,10 +42,31 @@ public class UserInterface {
                 default -> System.out.println("Enter valid input"); //todo update with COMMAND_ERROR}
             }
         }
-        
     }
 
     private void processNewOrder() {
+
+        System.out.println("""
+                What would you like to order today?
+                
+                1) Sandwich
+                2) Chips
+                3) Drinks
+                
+                4) View Signature Combos
+                
+                0) Return to Main Menu""");
+
+        int command = Console.promptForInt("Enter your command"); //todo update with COMMAND
+
+        switch (command) {
+            case 1 -> {
+                while (running) {
+                    System.out.println("""
+                            Select the type of bread you want:""");
+                }
+            }
+        }
         
     }
 

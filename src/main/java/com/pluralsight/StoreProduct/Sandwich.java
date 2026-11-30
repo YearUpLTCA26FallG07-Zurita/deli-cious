@@ -1,25 +1,32 @@
 package com.pluralsight.StoreProduct;
 
+import com.pluralsight.DeliDataManager.Ingredients;
+
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class Sandwich extends Product{
-    private String breadType;
-    private String toppingMeat1;
-    private String toppingMeat2;
-    private String toppingCheese1;
-    private String toppingCheese2;
-    private String toppingRegular1;
-    private String toppingRegular2;
-    private String toppingRegular3;
-    private String sauce1;
-    private String sauce2;
+    public Ingredients inventory;
 
-    private boolean isToasted;
-    private boolean wantsExtraMeat;
-    private boolean wantsExtraCheese;
-    private boolean wantsExtraSauce;
+    private String      breadType;
+    private int         breadSize;
+    private String      toppingMeat1;
+    private String      toppingMeat2;
+    private String      toppingCheese1;
+    private String      toppingCheese2;
+    private String      toppingRegular1;
+    private String      toppingRegular2;
+    private String      toppingRegular3;
+    private String      sauce1;
+    private String      sauce2;
 
-    public Sandwich(String name, BigDecimal priceTotal, boolean isFavorite,                                             // Super constructor
+    private boolean     isToasted;
+    private boolean     wantsExtraMeat;
+    private boolean     wantsExtraCheese;
+    private boolean     wantsExtraSauce;
+
+    public Sandwich(String name, int breadSize, BigDecimal priceTotal, boolean isFavorite,                              // Super constructor
                     String breadType, String toppingMeat1, String toppingMeat2,                                         // Bread and meat options
                     String toppingCheese1, String toppingCheese2,                                                       // Cheese options
                     String toppingRegular1, String toppingRegular2, String toppingRegular3,                             // Regular topping options
@@ -27,24 +34,28 @@ public class Sandwich extends Product{
                     boolean isToasted, boolean wantsExtraMeat, boolean wantsExtraCheese, boolean wantsExtraSauce)       // Extra add-on checkers
     {
         super(name, priceTotal);
-        this.breadType = breadType;
-        this.toppingMeat1 = toppingMeat1;
-        this.toppingMeat2 = toppingMeat2;
-        this.toppingCheese1 = toppingCheese1;
-        this.toppingCheese2 = toppingCheese2;
-        this.toppingRegular1 = toppingRegular1;
-        this.toppingRegular2 = toppingRegular2;
-        this.toppingRegular3 = toppingRegular3;
-        this.sauce1 = sauce1;
-        this.sauce2 = sauce2;
-        this.isToasted = isToasted;
-        this.wantsExtraMeat = wantsExtraMeat;
-        this.wantsExtraCheese = wantsExtraCheese;
-        this.wantsExtraSauce = wantsExtraSauce;
+        this.breadType          = breadType;
+        this.breadSize          = breadSize;
+        this.toppingMeat1       = toppingMeat1;
+        this.toppingMeat2       = toppingMeat2;
+        this.toppingCheese1     = toppingCheese1;
+        this.toppingCheese2     = toppingCheese2;
+        this.toppingRegular1    = toppingRegular1;
+        this.toppingRegular2    = toppingRegular2;
+        this.toppingRegular3    = toppingRegular3;
+        this.sauce1             = sauce1;
+        this.sauce2             = sauce2;
+        this.isToasted          = isToasted;
+        this.wantsExtraMeat     = wantsExtraMeat;
+        this.wantsExtraCheese   = wantsExtraCheese;
+        this.wantsExtraSauce    = wantsExtraSauce;
     }
 
     public String getBreadType() {return breadType;}                                                                    // Bread
     public void setBreadType(String breadType) {this.breadType = breadType;}
+
+    public int getBreadSize() {return breadSize;}                                                                    //Size of bread
+    public void setBreadSize(int breadSize) {this.breadSize = breadSize;}
 
     public String getToppingMeat1() {return toppingMeat1;}                                                              //Meat Topping #1
     public void setToppingMeat1(String toppingMeat1) {this.toppingMeat1 = toppingMeat1;}
