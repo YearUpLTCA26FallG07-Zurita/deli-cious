@@ -26,14 +26,34 @@ public class Sandwich extends Product{
     private boolean     wantsExtraCheese;
     private boolean     wantsExtraSauce;
 
-    public Sandwich(String name, int breadSize, BigDecimal priceTotal, boolean isFavorite,                              // Super constructor
+    //Parameterless constructor
+    public Sandwich() {
+        super("Sandwich", BigDecimal.ZERO, 0.0);   // name, priceTotal, servingSize
+        this.breadType          = "White";
+        this.breadSize          = 4;
+        this.toppingMeat1       = null;
+        this.toppingMeat2       = null;
+        this.toppingCheese1     = null;
+        this.toppingCheese2     = null;
+        this.toppingRegular1    = null;
+        this.toppingRegular2    = null;
+        this.toppingRegular3    = null;
+        this.sauce1             = null;
+        this.sauce2             = null;
+        this.isToasted          = false;
+        this.wantsExtraMeat     = false;
+        this.wantsExtraCheese   = false;
+        this.wantsExtraSauce    = false;
+    }
+
+    public Sandwich(String name, int breadSize, BigDecimal priceTotal, double servingSize,                              // Super constructor
                     String breadType, String toppingMeat1, String toppingMeat2,                                         // Bread and meat options
                     String toppingCheese1, String toppingCheese2,                                                       // Cheese options
                     String toppingRegular1, String toppingRegular2, String toppingRegular3,                             // Regular topping options
                     String sauce1, String sauce2,                                                                       // Sauce options
                     boolean isToasted, boolean wantsExtraMeat, boolean wantsExtraCheese, boolean wantsExtraSauce)       // Extra add-on checkers
     {
-        super(name, priceTotal);
+        super                   (name, priceTotal, servingSize);
         this.breadType          = breadType;
         this.breadSize          = breadSize;
         this.toppingMeat1       = toppingMeat1;
@@ -49,6 +69,11 @@ public class Sandwich extends Product{
         this.wantsExtraMeat     = wantsExtraMeat;
         this.wantsExtraCheese   = wantsExtraCheese;
         this.wantsExtraSauce    = wantsExtraSauce;
+    }
+    @Override
+    public Product newOrder(){
+
+        return null;
     }
 
     public String getBreadType() {return breadType;}                                                                    // Bread
@@ -94,5 +119,7 @@ public class Sandwich extends Product{
     public void setWantsExtraCheese(boolean wantsExtraCheese) {this.wantsExtraCheese = wantsExtraCheese;}
 
     public boolean isWantsExtraSauce() {return wantsExtraSauce;}                                                        //Customer wants extra sauce?
-    public void setWantsExtraSauce(boolean wantsExtraSauce) {this.wantsExtraSauce = wantsExtraSauce;}}
+    public void setWantsExtraSauce(boolean wantsExtraSauce) {this.wantsExtraSauce = wantsExtraSauce;}
+
+}
 

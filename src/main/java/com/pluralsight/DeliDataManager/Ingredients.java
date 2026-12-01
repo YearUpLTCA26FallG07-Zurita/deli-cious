@@ -25,7 +25,8 @@ public class Ingredients {
     public Ingredients() {
 
         breads.addAll(Arrays.asList(
-               // new Ingredients("White Bread", ),
+                // new Ingredients("White Bread", ),
+                "White Bread",
                 "Wheat Bread",
                 "Rye Bread",
                 "Wrap"));

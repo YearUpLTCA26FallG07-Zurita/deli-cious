@@ -4,25 +4,33 @@ import java.math.BigDecimal;
 
 public class Drink extends Product{
         private String containerSize;
-        private double servingSize;
         private boolean isDiet;
 
-    public Drink(String name, BigDecimal priceTotal,
-                 String containerSize, double servingSize, boolean isDiet) {
+    // Drink
+    public Drink() {
+        super("Drink", BigDecimal.ZERO, 0.0);        // matches the 2-arg Product constructor Drink already uses
+        this.containerSize = "Cup";
+        this.isDiet        = false;
+    }
 
-        super(name, priceTotal);
-        this.servingSize = servingSize;
+        public Drink(String name, BigDecimal priceTotal, double servingSize,
+                 String containerSize, boolean isDiet) {
+
+        super(name, priceTotal, servingSize);
         this.containerSize = containerSize;
         this.isDiet = isDiet;
 
     }
 
-    public double getServingSize() {return servingSize;}                                                                //Drink serving size
-    public void setServingSize(double servingSize) {this.servingSize = servingSize;}
 
     public String getContainerSize() {return containerSize;}                                                            //Drink container size (cup or bottle)
     public void setContainerSize(String containerSize) {this.containerSize = containerSize;}
 
     public boolean isDiet() {return isDiet;}                                                                            //Is this a diet drink?
     public void setDiet(boolean diet) {isDiet = diet;}
+
+    @Override
+    public Product newOrder(){
+        return null;
+    }
 }
