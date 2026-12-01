@@ -2,6 +2,7 @@ package com.pluralsight.UserInterface;
 
 import com.pluralsight.DeliDataManager.Ingredients;
 import com.pluralsight.StoreProduct.Order;
+import org.w3c.dom.Text;
 
 public class UserInterface {
     private boolean running = true;
@@ -18,17 +19,15 @@ public class UserInterface {
 
     public void display() {
         init();
-        TextColors.BORDER("""
-                    Welcome to DELI
-                    
-                    Select an option to get started!
-                    
-                    1) Place New Order
-                    2) View Favorites Menu
-                    3) Lookup A Receipt
-                    
-                    0) Exit Application
-                    """); //todo Replace with TITLE
+        System.out.println("Welcome to the DELI");                                                                      //todo Replace with TITLE
+        TextColors.BORDER();
+        TextColors.INSTRUCT("Select an option to get started!");
+        TextColors.MENU_LISTING("""
+                1) Place New Order
+                2) View Favorites Menu
+                3) Lookup A Receipt"""
+                + "\u001B[38;2;186;32;58m" +
+                "\n\n0) Exit Application");
 
         while (running) {
             int command = TextColors.ENTER_YOUR_COMMAND();
@@ -40,27 +39,24 @@ public class UserInterface {
                 case 0 -> {
                     return;
                 }
-                default -> TextColors.ERROR("INVALID ENTRY: Please enter selections from menu only."); //todo update with COMMAND_ERROR}
+                default -> TextColors.ERROR("INVALID ENTRY: Please enter selections from menu only.");
             }
         }
     }
 
     private void processNewOrder() {
-
-        TextColors.BORDER("Selection: 1) Place New Order\n");
-        System.out.println("""
-                What would you like to order today?
-                
+        TextColors.PAGE_HEADER("Selection: 1) Place New Order");
+        TextColors.INSTRUCT("What would you like to order today?");
+        TextColors.MENU_LISTING("""
                 1) Sandwich
                 2) Chips
-                3) Drinks
-                
-                4) View Signature Combos
-                
-                0) Return to Main Menu
-                """);
-        int command = Console.ENTER_YOUR_COMMAND();
-        //TextColors.BORDER();
+                3) Drinks"""
+                + TextColors.BOLD + TextColors.UNDERLINE + "\u001B[38;2;229;87;139m" +
+                "\n\n4) View Signature Combos"
+                + "\u001B[38;2;186;32;58m" +
+                "\n\n0) Return to Main Menu" + TextColors.RESET);
+
+        int command = TextColors.ENTER_YOUR_COMMAND();
 
         switch (command) {
             case 1 -> {
@@ -75,7 +71,7 @@ public class UserInterface {
                             3) Large   (12")
                             """);
 
-                    int sandwichSize = Console.ENTER_YOUR_COMMAND();
+                    int sandwichSize = TextColors.ENTER_YOUR_COMMAND();
 
                     System.out.println("Select the type of bread you want:");
                     System.out.println("-------------------------------------");

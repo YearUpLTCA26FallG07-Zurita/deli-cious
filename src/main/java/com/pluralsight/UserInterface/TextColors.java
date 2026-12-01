@@ -6,15 +6,16 @@ public class TextColors {
 
     private static final Scanner scanner = new Scanner(System.in);
     static String RESET = "\u001B[0m";
-    static String BOLD = "\u001B[1m";
+    public static String BOLD = "\u001B[1m";
+    public static String ITALIC = "\u001B[3m";
+    public static String UNDERLINE = "\u001B[4m";
+    public static String BOLD_ITALIC = "\u001B[1m\u001B[3m";
+    public static String BOLD_ITALIC_OFF = "\u001B[22m\u001B[23m";
 
     //todo TITLE:                   color = ... , text = DELIcious ASCII Logo
 
-    // Generic Text Formatting
-
     // Holds the tan-gradient border string that separates pages from one another.
-    // Takes in the body text as a String argument.
-    public static void BORDER(String bodyText) {
+    public static void BORDER(){
         RESET = "\u001B[0m";
 
         String tan4 = "\u001B[38;2;130;59;40m";    // Darkest tan shade
@@ -22,14 +23,16 @@ public class TextColors {
         String tan2 = "\u001B[38;2;216;154;90m";   //  V
         String tan1 = "\u001B[38;2;249;197;144m";  // Lightest tan shade
 
-        String border = BOLD + tan4 + "=".repeat(6) + tan3 + "=".repeat(6) + tan2 + "=".repeat(6)
+        System.out.println(BOLD + tan4 + "=".repeat(6) + tan3 + "=".repeat(6) + tan2 + "=".repeat(6)
                 + tan1 + "=".repeat(21)
-                + tan2 + "=".repeat(6) + tan3 + "=".repeat(6) + tan4 + "=".repeat(6) + "\n" + RESET;
-
-        System.out.println(border + bodyText);
+                + tan2 + "=".repeat(6) + tan3 + "=".repeat(6) + tan4 + "=".repeat(6) + RESET);
     }
 
-    //todo INSTRUCTION:             color = ...
+    //Holds the white-colored instruction string that communicates to the customer what needs to be done.
+    public static void INSTRUCT(String bodyText){
+        String instructWhite = "\u001B[38;2;255;255;255m";
+        System.out.println(instructWhite + BOLD_ITALIC + bodyText + RESET);
+    }
 
     //Holds the golden-colored command prompt with scanner built-in.
     public static int ENTER_YOUR_COMMAND() {
@@ -54,7 +57,7 @@ public class TextColors {
         }
     }
 
-    //Holds the red-colored
+    //Holds the red-colored error string for exception handling and other errors.
     public static void ERROR(String bodyText){
 
         String errorRed = "\u001B[38;2;186;32;58m";
@@ -63,13 +66,37 @@ public class TextColors {
         System.out.print(errorRed + border + bodyText + "\n" + border + RESET);
     }
 
+    //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
+    public static void WARN(String bodyText){
+        String warningOrange = "\u001B[38;2;205;119;62m";
+        String border = BOLD + "=".repeat(bodyText.length()) + "\n";
 
-    //todo Warning color            color = ...
-    //todo Confirmation color       color = ...
+        System.out.print(warningOrange + border + bodyText + "\n" + border + RESET);
+    }
 
-    // Data Output Formatting
-    //todo Command listing          color = ...
-    //todo Menu listing color       color = ...
+   //Holds the green-colored confirmation string that verifies a process has succeeded.
+    public static void CONFIRM(String bodyText){
+        String confirmGreen = "\u001B[38;2;0;204;113m";
+        String border = BOLD + "=".repeat(bodyText.length()) + "\n";
+
+        System.out.print(confirmGreen + border + bodyText + "\n" + border + RESET);
+    }
+
+    //Holds the light-blue-colored listing string that specifically displays menu options.
+    public static void MENU_LISTING(String bodyText){
+        String menuBlue = "\u001B[38;2;157;191;229m";
+
+        System.out.println("\n" + menuBlue + bodyText + "\n" + RESET);
+    }
+
+    //Holds the light-yellow-colored header string that identifies which area of menu navigation the program is currently on.
+    public static void PAGE_HEADER(String headerText){
+        String headerYellow = "\u001B[38;2;232;221;102m";
+        BORDER();
+        System.out.println(headerYellow + BOLD_ITALIC + headerText + BOLD_ITALIC_OFF);
+        BORDER();
+    }
+
     //todo Receipt format           color = ...
 
 }
