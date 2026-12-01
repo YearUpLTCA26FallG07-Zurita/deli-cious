@@ -6,11 +6,11 @@ import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Sandwich;
 
 public class UserInterface {
-    private boolean running          = true;
-    private Ingredients inventory    = new Ingredients();
-    private Sandwich sandwich        = new Sandwich();
-    private Chips chips              = new Chips();
-    private Drink drink              = new Drink();
+    private boolean running = true;
+    private Ingredients inventory = new Ingredients();
+    private Sandwich sandwich = new Sandwich();
+    private Chips chips = new Chips();
+    private Drink drink = new Drink();
 
     public UserInterface() {
     }
@@ -48,7 +48,7 @@ public class UserInterface {
     }
 
     private void menuNewOrder() {
-        TextColors.PAGE_HEADER("Selection: 1) Place New Order");
+        TextColors.PAGE_HEADER("Place New Order");
         TextColors.INSTRUCT("What would you like to order today?");
         TextColors.MENU_LISTING("""
                 1) Sandwich
@@ -60,7 +60,7 @@ public class UserInterface {
                 "\n\n0) Return to Main Menu" + TextColors.RESET);
 
         int command = TextColors.ENTER_YOUR_COMMAND();
-        
+
         while (running) {
             switch (command) {
                 case 1 -> processOrderNewSandwich();
@@ -74,56 +74,51 @@ public class UserInterface {
             }
         }
 
-//        switch (command) {
-//            case 1 -> {
-//                //todo BONUS: add warning asking if user has allergies. Then only show safe ingredients.
-//
-//                while (running) {
-//                    System.out.println("""
-//                            What size of bread would you like?
-//                            
-//                            1) Small   (4")
-//                            2) Medium  (8")
-//                            3) Large   (12")
-//                            """);
-//
-//                    int sandwichSize = TextColors.ENTER_YOUR_COMMAND();
-//
-//                    System.out.println("Select the type of bread you want:");
-//                    System.out.println("-------------------------------------");
-//                    for (int i = 0; i < inventory.getBreads().size(); i++){                                             // Program iterates through list in the event
-//                        System.out.printf("%d) ", i + 1);
-//                        System.out.println(inventory.getBreads().get(i));                                               // that new ingredients are added/removed.
-//                    }
-//                    System.out.println("-------------------------------------");
-//                    String bread = Console.promptForString("Enter your selection:");
-//                }
-//            }
-//        }
-        
     }
 
     private void processOrderNewSandwich() {
-        
+        //todo BONUS: add warning asking if user has allergies. Then only show safe ingredients.
+        TextColors.PAGE_HEADER("Build A New Sandwich");
+
+        while (running) {
+            TextColors.INSTRUCT("What size of bread would you like?");
+            TextColors.MENU_LISTING("""
+                    1) Small   (4")
+                    2) Medium  (8")
+                    3) Large   (12")""");
+
+            int sandwichSize = TextColors.ENTER_YOUR_COMMAND();
+
+            TextColors.INSTRUCT("\nSelect the type of bread you want:");
+
+            for (int i = 0; i < inventory.getBreads().size(); i++) {                                             // Program iterates through list in the event
+                String option = "%d) %s".formatted(i + 1, inventory.getBreads().get(i));                   // that new ingredients are added/removed.
+                TextColors.MENU_LISTING(option);
+
+            }
+            int bread = TextColors.ENTER_YOUR_COMMAND();
+
+            TextColors.INSTRUCT("");
+        }
     }
 
     private void processOrderChips() {
-        
+
     }
 
     private void processOrderDrink() {
-        
+
     }
 
     private void processSignatureMenu() {
-        
+
     }
 
     private void processFavoritesMenu() {
-        
+
     }
 
     private void processReceiptLookup() {
-        
+
     }
 }
