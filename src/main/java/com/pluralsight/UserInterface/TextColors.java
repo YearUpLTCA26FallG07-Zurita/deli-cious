@@ -12,7 +12,7 @@ public class TextColors {
     public static String BOLD_ITALIC = "\u001B[1m\u001B[3m";
     public static String BOLD_ITALIC_OFF = "\u001B[22m\u001B[23m";
 
-    //todo TITLE:                  color = ... , text = DELIcious ASCII Logo
+    //todo TITLE:                 color = ... , text = DELIcious ASCII Logo
 
     // Holds the tan-gradient border string that separates pages from one another.
     public static void BORDER(){
