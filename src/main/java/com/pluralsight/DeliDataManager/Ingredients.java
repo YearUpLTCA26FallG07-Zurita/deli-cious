@@ -64,17 +64,21 @@ public class Ingredients {
     }
 
     public ArrayList<Ingredients> getBreads() {return breads;}
-
     public ArrayList<Ingredients> getMeats() {return meats;}
-
     public ArrayList<Ingredients> getCheeses() {return cheeses;}
-
     public ArrayList<Ingredients> getRegularToppings() {return regularToppings;}
-
     public ArrayList<Ingredients> getSauces() {return sauces;}
+
+    public String getName() {return name;}
+
+    public int getCalories() {return calories;}
+    public void setCalories(int calories) {this.calories = calories;}
+
+    public BigDecimal getPrice() {return price;}
+    public void setPrice(BigDecimal price) {this.price = price;}
 
     @Override
     public String toString() {
-        return "%-20s (%3d cal.) $%5.2f".formatted(name, calories, price);
+        return "%-30s (%3d cal.)       $%.2f".formatted(name, calories, price);
     }
 }

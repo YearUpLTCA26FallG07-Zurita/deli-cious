@@ -5,6 +5,8 @@ import com.pluralsight.StoreProduct.Chips;
 import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Sandwich;
 
+import java.math.BigDecimal;
+
 public class UserInterface {
     private boolean running = true;
     private Ingredients inventory = new Ingredients();
@@ -92,6 +94,19 @@ public class UserInterface {
             TextColors.INSTRUCT("\nSelect the type of bread you want:");
 
             for (int i = 0; i < inventory.getBreads().size(); i++) {                                             // Program iterates through list in the event
+                switch (sandwichSize) {
+                    case 1 -> inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(5.50));
+                    case 2 -> {
+                        inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(7.00));
+                        inventory.getBreads().get(i).setCalories(
+                                inventory.getBreads().get(i).getCalories() * 2);
+                    }
+                    case 3 -> {
+                        inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(8.50));
+                        inventory.getBreads().get(i).setCalories(
+                                inventory.getBreads().get(i).getCalories() * 3);
+                    }
+                }
                 String option = "%d) %s".formatted(i + 1, inventory.getBreads().get(i));                   // that new ingredients are added/removed.
                 TextColors.MENU_LISTING(option);
 
