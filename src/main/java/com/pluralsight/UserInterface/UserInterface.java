@@ -39,14 +39,17 @@ public class UserInterface {
                 "\n\n0) Exit Application");
 
         while (running) {
-            int command = inputValidityChecker(0,3,"Please enter menu numbers only.");
+            int command = inputValidityChecker(0, 3, "Please enter menu numbers only.");
 
             switch (command) {
                 case 1 -> menuNewOrder();
                 case 2 -> processFavoritesMenu();
                 case 3 -> processReceiptLookup();
-                case 0 -> {return;}
-                default -> {}
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }
@@ -71,8 +74,11 @@ public class UserInterface {
                 case 2 -> processOrderChips();
                 case 3 -> processOrderDrink();
                 case 4 -> processSignatureMenu();
-                case 0 -> {return;}
-                default -> {}
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }
@@ -94,11 +100,11 @@ public class UserInterface {
                 case 1 -> breadSize = 4;
                 case 2 -> breadSize = 8;
                 case 3 -> breadSize = 12;
-                default -> throw new IllegalArgumentException(TextColors.ERROR("ERROR: Please enter size selections from menu only."));
+                default ->
+                        throw new IllegalArgumentException(TextColors.ERROR("ERROR: Please enter size selections from menu only."));
             };
 
-            TextColors.PAGE_HEADER("%d\" Sandwich: Select Bread Type".formatted(breadSize));
-            TextColors.INSTRUCT("\nSelect the type of bread you want:");
+            TextColors.INSTRUCT("Select the type of bread you want:");
 
             //Checks size first to update calorie and price listing.
             for (int i = 0; i < inventory.getBreads().size(); i++) {
@@ -115,39 +121,20 @@ public class UserInterface {
                                 inventory.getBreads().get(i).getCalories() * 3);
                     }
                 }
-                //Then, loads in menu listings.
-                TextColors.MENU_LISTING(inventory.getBreads().get(i));
-
             }
-            System.out.println();
+            displayIngredients(inventory.getBreads());
 
             String breadType = inputValidityChecker(inventory.getBreads(), "Please enter bread selections from menu only.");
-            System.out.println(breadType);
 
-//            boolean validOption = false;
-//            while (!validOption) {
-//                try {
-//                    for (Ingredients bread : inventory.getBreads()) {
-//                        if (option == bread.getId()) {
-//                            breadType = bread.getName();
-//                            validOption = true;
-//                            break;
-//                        }
-//                    }
-//
-//                    if (!validOption) {
-//                        throw new IllegalArgumentException(
-//                                TextColors.ERROR("ERROR: Please enter bread selections from menu only.")
-//                        );
-//                    }
-//
-//                } catch (IllegalArgumentException e) {
-//                    System.out.println(e.getMessage());
-//                }
-//            }
+            String orderPreview = "%d\" %s Sandwich".formatted(breadSize, breadType);
+            TextColors.PAGE_HEADER(orderPreview + ": Select Meat Toppings");
+            TextColors.INSTRUCT("Select your meat toppings:");
 
+            displayIngredients(inventory.getMeats());
 
-            TextColors.INSTRUCT("");
+            String meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter bread selections from menu only.");
+
+            System.out.println(meatOption1);
         }
     }
 
@@ -170,6 +157,7 @@ public class UserInterface {
     private void processReceiptLookup() {
 
     }
+
     private int inputValidityChecker(int minSelection, int maxSelection, String errorMessage) {
         while (true) {
             try {
@@ -186,7 +174,8 @@ public class UserInterface {
             }
         }
     }
-    public String inputValidityChecker(ArrayList<Ingredients> list, String errorMessage){
+
+    public String inputValidityChecker(ArrayList<Ingredients> list, String errorMessage) {
         while (true) {
             int option = TextColors.ENTER_YOUR_COMMAND();
 
@@ -197,5 +186,12 @@ public class UserInterface {
             }
             System.out.println(errorMessage);
         }
+    }
+
+    public void displayIngredients(ArrayList<Ingredients> list) {
+        for (Ingredients ingredients : list) {
+            TextColors.MENU_LISTING(ingredients);
+        }
+        System.out.println();
     }
 }

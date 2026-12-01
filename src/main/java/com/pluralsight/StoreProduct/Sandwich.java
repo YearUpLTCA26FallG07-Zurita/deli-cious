@@ -12,13 +12,13 @@ public class Sandwich extends Product{
     private int         breadSize;
 
     private String      breadType;
-    private String      toppingMeat1;
-    private String      toppingMeat2;
-    private String      toppingCheese1;
-    private String      toppingCheese2;
-    private String      toppingRegular1;
-    private String      toppingRegular2;
-    private String      toppingRegular3;
+    private String      meat1;
+    private String      meat2;
+    private String      cheese1;
+    private String      cheese2;
+    private String      regularTopping1;
+    private String      regularTopping2;
+    private String      regularTopping3;
     private String      sauce1;
     private String      sauce2;
 
@@ -32,13 +32,13 @@ public class Sandwich extends Product{
         super("Sandwich", BigDecimal.ZERO, 0.0);   // name, priceTotal, servingSize
         this.breadSize          = 0;
         this.breadType          = null;
-        this.toppingMeat1       = null;
-        this.toppingMeat2       = null;
-        this.toppingCheese1     = null;
-        this.toppingCheese2     = null;
-        this.toppingRegular1    = null;
-        this.toppingRegular2    = null;
-        this.toppingRegular3    = null;
+        this.meat1              = null;
+        this.meat2              = null;
+        this.cheese1            = null;
+        this.cheese2            = null;
+        this.regularTopping1    = null;
+        this.regularTopping2    = null;
+        this.regularTopping3    = null;
         this.sauce1             = null;
         this.sauce2             = null;
         this.isToasted          = false;
@@ -48,22 +48,22 @@ public class Sandwich extends Product{
     }
 
     public Sandwich( int breadSize, String name, BigDecimal priceTotal, double servingSize,                              // Super constructor
-                    String breadType, String toppingMeat1, String toppingMeat2,                                         // Bread and meat options
-                    String toppingCheese1, String toppingCheese2,                                                       // Cheese options
-                    String toppingRegular1, String toppingRegular2, String toppingRegular3,                             // Regular topping options
+                    String breadType, String meat1, String meat2,                                         // Bread and meat options
+                    String cheese1, String cheese2,                                                       // Cheese options
+                    String regularTopping1, String regularTopping2, String regularTopping3,                             // Regular topping options
                     String sauce1, String sauce2,                                                                       // Sauce options
                     boolean isToasted, boolean wantsExtraMeat, boolean wantsExtraCheese, boolean wantsExtraSauce)       // Extra add-on checkers
     {
         super                   (name, priceTotal, servingSize);
         this.breadSize          = breadSize;
         this.breadType          = breadType;
-        this.toppingMeat1       = toppingMeat1;
-        this.toppingMeat2       = toppingMeat2;
-        this.toppingCheese1     = toppingCheese1;
-        this.toppingCheese2     = toppingCheese2;
-        this.toppingRegular1    = toppingRegular1;
-        this.toppingRegular2    = toppingRegular2;
-        this.toppingRegular3    = toppingRegular3;
+        this.meat1              = meat1;
+        this.meat2              = meat2;
+        this.cheese1            = cheese1;
+        this.cheese2             = cheese2;
+        this.regularTopping1    = regularTopping1;
+        this.regularTopping2    = regularTopping2;
+        this.regularTopping3    = regularTopping3;
         this.sauce1             = sauce1;
         this.sauce2             = sauce2;
         this.isToasted          = isToasted;
@@ -83,26 +83,26 @@ public class Sandwich extends Product{
     public String getBreadType() {return breadType;}                                                                    // Bread
     public void setBreadType(String breadType) {this.breadType = breadType;}
 
-    public String getToppingMeat1() {return toppingMeat1;}                                                              //Meat Topping #1
-    public void setToppingMeat1(String toppingMeat1) {this.toppingMeat1 = toppingMeat1;}
+    public String getToppingMeat1() {return meat1;}                                                              //Meat Topping #1
+    public void setToppingMeat1(String meat1) {this.meat1 = meat1;}
 
-    public String getToppingMeat2() {return toppingMeat2;}                                                              //Meat Topping #2
-    public void setToppingMeat2(String toppingMeat2) {this.toppingMeat2 = toppingMeat2;}
+    public String getToppingMeat2() {return meat2;}                                                              //Meat Topping #2
+    public void setToppingMeat2(String meat2) {this.meat2 = meat2;}
 
-    public String getToppingCheese1() {return toppingCheese1;}                                                          //Cheese Topping #1
-    public void setToppingCheese1(String toppingCheese1) {this.toppingCheese1 = toppingCheese1;}
+    public String getToppingCheese1() {return cheese1;}                                                          //Cheese Topping #1
+    public void setToppingCheese1(String cheese1) {this.cheese1 = cheese1;}
 
-    public String getToppingCheese2() {return toppingCheese2;}                                                          //Cheese Topping #2
-    public void setToppingCheese2(String toppingCheese2) {this.toppingCheese2 = toppingCheese2;}
+    public String getToppingCheese2() {return cheese2;}                                                          //Cheese Topping #2
+    public void setToppingCheese2(String cheese2) {this.cheese2 = cheese2;}
 
-    public String getToppingRegular1() {return toppingRegular1;}                                                        //Regular Topping #1
-    public void setToppingRegular1(String toppingRegular1) {this.toppingRegular1 = toppingRegular1;}
+    public String getToppingRegular1() {return regularTopping1;}                                                        //Regular Topping #1
+    public void setToppingRegular1(String regularTopping1) {this.regularTopping1 = regularTopping1;}
 
-    public String getToppingRegular2() {return toppingRegular2;}                                                        //Regular Topping #2
-    public void setToppingRegular2(String toppingRegular2) {this.toppingRegular2 = toppingRegular2;}
+    public String getToppingRegular2() {return regularTopping2;}                                                        //Regular Topping #2
+    public void setToppingRegular2(String regularTopping2) {this.regularTopping2 = regularTopping2;}
 
-    public String getToppingRegular3() {return toppingRegular3;}                                                        //Regular Topping #3
-    public void setToppingRegular3(String toppingRegular3) {this.toppingRegular3 = toppingRegular3;}
+    public String getToppingRegular3() {return regularTopping3;}                                                        //Regular Topping #3
+    public void setToppingRegular3(String regularTopping3) {this.regularTopping3 = regularTopping3;}
 
     public String getSauce1() {return sauce1;}                                                                          //Sauce #1
     public void setSauce1(String sauce1) {this.sauce1 = sauce1;}
