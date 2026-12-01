@@ -1,5 +1,7 @@
 package com.pluralsight.UserInterface;
 
+import com.pluralsight.DeliDataManager.Ingredients;
+
 import java.util.Scanner;
 
 public class TextColors {
@@ -58,12 +60,12 @@ public class TextColors {
     }
 
     //Holds the red-colored error string for exception handling and other errors.
-    public static void ERROR(String bodyText){
+    public static String ERROR(String bodyText){
 
         String errorRed = "\u001B[38;2;186;32;58m";
         String border = BOLD + "=".repeat(bodyText.length()) + "\n";
 
-        System.out.print(errorRed + border + bodyText + "\n" + border + RESET);
+        return errorRed + border + bodyText + "\n" + border + RESET;
     }
 
     //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
@@ -87,6 +89,11 @@ public class TextColors {
         String menuBlue = "\u001B[38;2;157;191;229m";
 
         System.out.println(menuBlue + bodyText + RESET);
+    }
+    public static void MENU_LISTING(Ingredients ingredients){
+        String menuBlue = "\u001B[38;2;157;191;229m";
+
+        System.out.println(menuBlue + ingredients + RESET);
     }
 
     //Holds the light-yellow-colored header string that identifies which area of menu navigation the program is currently on.

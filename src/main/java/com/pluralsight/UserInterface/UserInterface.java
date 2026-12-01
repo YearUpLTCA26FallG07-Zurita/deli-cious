@@ -4,6 +4,7 @@ import com.pluralsight.DeliDataManager.Ingredients;
 import com.pluralsight.StoreProduct.Chips;
 import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Sandwich;
+import org.w3c.dom.Text;
 
 import java.math.BigDecimal;
 
@@ -44,7 +45,7 @@ public class UserInterface {
                 case 0 -> {
                     return;
                 }
-                default -> TextColors.ERROR("INVALID ENTRY: Please enter selections from menu only.");
+                default -> TextColors.ERROR("ERROR: Please enter selections from menu only.");
             }
         }
     }
@@ -72,7 +73,7 @@ public class UserInterface {
                 case 0 -> {
                     return;
                 }
-                default -> TextColors.ERROR("INVALID ENTRY: Please enter selections from menu only.");
+                default -> TextColors.ERROR("ERROR: Please enter selections from menu only.");
             }
         }
 
@@ -82,6 +83,7 @@ public class UserInterface {
         //todo BONUS: add warning asking if user has allergies. Then only show safe ingredients.
         TextColors.PAGE_HEADER("Build A New Sandwich");
 
+        int option;
         while (running) {
             TextColors.INSTRUCT("What size of bread would you like?");
             TextColors.MENU_LISTING("""
@@ -89,12 +91,20 @@ public class UserInterface {
                     2) Medium  (8")
                     3) Large   (12")""");
 
-            int sandwichSize = TextColors.ENTER_YOUR_COMMAND();
+            option = TextColors.ENTER_YOUR_COMMAND();
+            int breadSize;
+            switch (option) {
+                case 1 -> breadSize = 4;
+                case 2 -> breadSize = 8;
+                case 3 -> breadSize = 12;
+                default -> TextColors.ERROR("ERROR: Please enter size selections from menu only.");
+            }
 
             TextColors.INSTRUCT("\nSelect the type of bread you want:");
 
-            for (int i = 0; i < inventory.getBreads().size(); i++) {                                             // Program iterates through list in the event
-                switch (sandwichSize) {
+            //Checks size first to update calorie and price listing.
+            for (int i = 0; i < inventory.getBreads().size(); i++) {
+                switch (option) {
                     case 1 -> inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(5.50));
                     case 2 -> {
                         inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(7.00));
@@ -107,11 +117,35 @@ public class UserInterface {
                                 inventory.getBreads().get(i).getCalories() * 3);
                     }
                 }
-                String option = "%d) %s".formatted(i + 1, inventory.getBreads().get(i));                   // that new ingredients are added/removed.
-                TextColors.MENU_LISTING(option);
+                //Then, loads in menu listings.
+                TextColors.MENU_LISTING(inventory.getBreads().get(i));
 
             }
-            int bread = TextColors.ENTER_YOUR_COMMAND();
+            option = TextColors.ENTER_YOUR_COMMAND();
+            String breadType;
+
+            boolean validSelection = false;
+            while (!validSelection) {
+                try {
+                    for (int i = 0; i < inventory.getBreads().size(); i++) {
+                        if (option == inventory.getBreads().get(i).getId()) {
+                            breadType = inventory.getBreads().get(i).getName();
+                            validSelection = true;
+                            break;
+                        }
+                    }
+
+                    if (!validSelection) {
+                        throw new IllegalArgumentException(
+                                TextColors.ERROR("ERROR: Please enter bread selections from menu only.")
+                        );
+                    }
+
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage());
+                }
+                option = TextColors.ENTER_YOUR_COMMAND();
+            }
 
             TextColors.INSTRUCT("");
         }

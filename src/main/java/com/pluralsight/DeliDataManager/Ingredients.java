@@ -11,13 +11,15 @@ public class Ingredients {
     private final ArrayList<Ingredients> regularToppings = new ArrayList<>();
     private final ArrayList<Ingredients> sauces = new ArrayList<>();
 
+    private int id;
     private String name;
     private int calories;
     private boolean isGlutenFree;
     private boolean isDairyFree;
     private BigDecimal price;
 
-    public Ingredients(String name, int calories, boolean isGlutenFree, boolean isDairyFree, BigDecimal price) {
+    public Ingredients(int id, String name, int calories, boolean isGlutenFree, boolean isDairyFree, BigDecimal price) {
+        this.id = id;
         this.name = name;
         this.calories = calories;
         this.isGlutenFree = isGlutenFree;
@@ -28,39 +30,43 @@ public class Ingredients {
     public Ingredients() {
 
         breads.addAll(Arrays.asList(
-                new Ingredients("White Bread",      135, true,  false, BigDecimal.valueOf(5.50)),
-                new Ingredients("Wheat Bread",      125, true,  false, BigDecimal.valueOf(5.50)),
-                new Ingredients("Rye Bread",        120, true,  false, BigDecimal.valueOf(5.50)),
-                new Ingredients("Wrap",             105, true,  false, BigDecimal.valueOf(5.50))));
+                new Ingredients(1, "White Bread",       135, true, false, BigDecimal.valueOf(5.50)),
+                new Ingredients(2, "Wheat Bread",       125, true, false, BigDecimal.valueOf(5.50)),
+                new Ingredients(3, "Rye Bread",         120, true, false, BigDecimal.valueOf(5.50)),
+                new Ingredients(4, "Wrap",              105, true, false, BigDecimal.valueOf(5.50))));
+
         meats.addAll(Arrays.asList(
-                new Ingredients("Steak",            190, false, false, BigDecimal.valueOf(1.00)),
-                new Ingredients("Ham",              90,  false, false, BigDecimal.valueOf(1.00)),
-                new Ingredients("Salami",           210, false, false, BigDecimal.valueOf(1.00)),
-                new Ingredients("Roast Beef",       120, false, false, BigDecimal.valueOf(1.00)),
-                new Ingredients("Chicken",          110, false, false, BigDecimal.valueOf(1.00)),
-                new Ingredients("Bacon",            130, false, false, BigDecimal.valueOf(1.00))));
+                new Ingredients(1, "Steak",             190, false, false, BigDecimal.valueOf(1.00)),
+                new Ingredients(2, "Ham",               90,  false, false, BigDecimal.valueOf(1.00)),
+                new Ingredients(3, "Salami",            210, false, false, BigDecimal.valueOf(1.00)),
+                new Ingredients(4, "Roast Beef",        120, false, false, BigDecimal.valueOf(1.00)),
+                new Ingredients(5, "Chicken",           110, false, false, BigDecimal.valueOf(1.00)),
+                new Ingredients(6, "Bacon",             130, false, false, BigDecimal.valueOf(1.00))));
+
         cheeses.addAll(Arrays.asList(
-                new Ingredients("American",         140, false,  true, BigDecimal.valueOf(0.75)),
-                new Ingredients("Provolone",        160, false,  true, BigDecimal.valueOf(0.75)),
-                new Ingredients("Cheddar",          180, false,  true, BigDecimal.valueOf(0.75)),
-                new Ingredients("Swiss",            160, false,  true, BigDecimal.valueOf(0.75))));
+                new Ingredients(1, "American",          140, false, true, BigDecimal.valueOf(0.75)),
+                new Ingredients(2, "Provolone",         160, false, true, BigDecimal.valueOf(0.75)),
+                new Ingredients(3, "Cheddar",           180, false, true, BigDecimal.valueOf(0.75)),
+                new Ingredients(4, "Swiss",             160, false, true, BigDecimal.valueOf(0.75))));
+
         regularToppings.addAll(Arrays.asList(
-                new Ingredients("Lettuce",          4,   false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Peppers",          8,   false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Onions",           16,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Tomatoes",         10,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Jalapeños",        3,   false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Cucumbers",        5,   false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Pickles",          4,   false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Guacamole",        50,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Mushrooms",        5,   false, false, BigDecimal.valueOf(0.00))));
+                new Ingredients(1, "Lettuce",           4,   false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(2, "Peppers",           8,   false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(3, "Onions",            16,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(4, "Tomatoes",          10,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(5, "Jalapeños",         3,   false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(6, "Cucumbers",         5,   false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(7, "Pickles",           4,   false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(8, "Guacamole",         50,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(9, "Mushrooms",         5,   false, false, BigDecimal.valueOf(0.00))));
+
         sauces.addAll(Arrays.asList(
-                new Ingredients("Mayo",             90,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Mustard",          3,   false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Ketchup",          15,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Italian",          40,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Thousand Island",  60,  false, false, BigDecimal.valueOf(0.00)),
-                new Ingredients("Vinaigrette",      45,  false, false, BigDecimal.valueOf(0.00))));
+                new Ingredients(1, "Mayo",              90,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(2, "Mustard",           3,   false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(3, "Ketchup",           15,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(4, "Italian",           40,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(5, "Thousand Island",   60,  false, false, BigDecimal.valueOf(0.00)),
+                new Ingredients(6, "Vinaigrette",       45,  false, false, BigDecimal.valueOf(0.00))));
     }
 
     public ArrayList<Ingredients> getBreads() {return breads;}
@@ -68,6 +74,8 @@ public class Ingredients {
     public ArrayList<Ingredients> getCheeses() {return cheeses;}
     public ArrayList<Ingredients> getRegularToppings() {return regularToppings;}
     public ArrayList<Ingredients> getSauces() {return sauces;}
+
+    public int getId() {return id;}
 
     public String getName() {return name;}
 
@@ -79,6 +87,6 @@ public class Ingredients {
 
     @Override
     public String toString() {
-        return "%-30s (%3d cal.)       $%.2f".formatted(name, calories, price);
+        return "%d) %-30s (%3d cal.)       $%.2f".formatted(id, name, calories, price);
     }
 }

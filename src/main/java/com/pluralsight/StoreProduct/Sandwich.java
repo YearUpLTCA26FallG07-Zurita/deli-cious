@@ -9,8 +9,9 @@ import java.util.Arrays;
 public class Sandwich extends Product{
     public Ingredients inventory;
 
-    private String      breadType;
     private int         breadSize;
+
+    private String      breadType;
     private String      toppingMeat1;
     private String      toppingMeat2;
     private String      toppingCheese1;
@@ -29,8 +30,8 @@ public class Sandwich extends Product{
     //Parameterless constructor
     public Sandwich() {
         super("Sandwich", BigDecimal.ZERO, 0.0);   // name, priceTotal, servingSize
-        this.breadType          = "White";
-        this.breadSize          = 4;
+        this.breadSize          = 0;
+        this.breadType          = null;
         this.toppingMeat1       = null;
         this.toppingMeat2       = null;
         this.toppingCheese1     = null;
@@ -46,7 +47,7 @@ public class Sandwich extends Product{
         this.wantsExtraSauce    = false;
     }
 
-    public Sandwich(String name, int breadSize, BigDecimal priceTotal, double servingSize,                              // Super constructor
+    public Sandwich( int breadSize, String name, BigDecimal priceTotal, double servingSize,                              // Super constructor
                     String breadType, String toppingMeat1, String toppingMeat2,                                         // Bread and meat options
                     String toppingCheese1, String toppingCheese2,                                                       // Cheese options
                     String toppingRegular1, String toppingRegular2, String toppingRegular3,                             // Regular topping options
@@ -54,8 +55,8 @@ public class Sandwich extends Product{
                     boolean isToasted, boolean wantsExtraMeat, boolean wantsExtraCheese, boolean wantsExtraSauce)       // Extra add-on checkers
     {
         super                   (name, priceTotal, servingSize);
-        this.breadType          = breadType;
         this.breadSize          = breadSize;
+        this.breadType          = breadType;
         this.toppingMeat1       = toppingMeat1;
         this.toppingMeat2       = toppingMeat2;
         this.toppingCheese1     = toppingCheese1;
@@ -76,11 +77,11 @@ public class Sandwich extends Product{
         return null;
     }
 
-    public String getBreadType() {return breadType;}                                                                    // Bread
-    public void setBreadType(String breadType) {this.breadType = breadType;}
-
     public int getBreadSize() {return breadSize;}                                                                       //Size of bread
     public void setBreadSize(int breadSize) {this.breadSize = breadSize;}
+
+    public String getBreadType() {return breadType;}                                                                    // Bread
+    public void setBreadType(String breadType) {this.breadType = breadType;}
 
     public String getToppingMeat1() {return toppingMeat1;}                                                              //Meat Topping #1
     public void setToppingMeat1(String toppingMeat1) {this.toppingMeat1 = toppingMeat1;}
