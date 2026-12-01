@@ -54,7 +54,7 @@ public class Sandwich extends Product{
     public String getBreadType() {return breadType;}                                                                    // Bread
     public void setBreadType(String breadType) {this.breadType = breadType;}
 
-    public int getBreadSize() {return breadSize;}                                                                    //Size of bread
+    public int getBreadSize() {return breadSize;}                                                                       //Size of bread
     public void setBreadSize(int breadSize) {this.breadSize = breadSize;}
 
     public String getToppingMeat1() {return toppingMeat1;}                                                              //Meat Topping #1

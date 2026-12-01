@@ -17,13 +17,10 @@ public class UserInterface {
     }
 
     public void display() {
-        while (running) {
-            init();
-            //todo COLOR: update with TITLE
-
-            System.out.println("Welcome to DELI");
-
-            System.out.println("""
+        init();
+        TextColors.BORDER("""
+                    Welcome to DELI
+                    
                     Select an option to get started!
                     
                     1) Place New Order
@@ -31,8 +28,9 @@ public class UserInterface {
                     3) Lookup A Receipt
                     
                     0) Exit Application
-                    """);
+                    """); //todo Replace with TITLE
 
+        while (running) {
             int command = TextColors.ENTER_YOUR_COMMAND();
 
             switch (command) {
@@ -42,14 +40,15 @@ public class UserInterface {
                 case 0 -> {
                     return;
                 }
-                default -> System.out.println("Enter valid input"); //todo update with COMMAND_ERROR}
+                default -> TextColors.ERROR("INVALID ENTRY: Please enter selections from menu only."); //todo update with COMMAND_ERROR}
             }
         }
     }
 
     private void processNewOrder() {
 
-        System.out.println(TextColors.BORDER() + """
+        TextColors.BORDER("Selection: 1) Place New Order\n");
+        System.out.println("""
                 What would you like to order today?
                 
                 1) Sandwich
@@ -60,9 +59,8 @@ public class UserInterface {
                 
                 0) Return to Main Menu
                 """);
-
-        int command = TextColors.ENTER_YOUR_COMMAND();
-        TextColors.BORDER();
+        int command = Console.ENTER_YOUR_COMMAND();
+        //TextColors.BORDER();
 
         switch (command) {
             case 1 -> {
@@ -77,7 +75,7 @@ public class UserInterface {
                             3) Large   (12")
                             """);
 
-                    int sandwichSize = TextColors.ENTER_YOUR_COMMAND();
+                    int sandwichSize = Console.ENTER_YOUR_COMMAND();
 
                     System.out.println("Select the type of bread you want:");
                     System.out.println("-------------------------------------");
