@@ -7,6 +7,9 @@ import com.pluralsight.StoreProduct.Sandwich;
 import org.w3c.dom.Text;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 
 public class UserInterface {
     private boolean running = true;
@@ -36,16 +39,14 @@ public class UserInterface {
                 "\n\n0) Exit Application");
 
         while (running) {
-            int command = TextColors.ENTER_YOUR_COMMAND();
+            int command = inputValidityChecker(0,3,"Please enter menu numbers only.");
 
             switch (command) {
                 case 1 -> menuNewOrder();
                 case 2 -> processFavoritesMenu();
                 case 3 -> processReceiptLookup();
-                case 0 -> {
-                    return;
-                }
-                default -> TextColors.ERROR("ERROR: Please enter selections from menu only.");
+                case 0 -> {return;}
+                default -> {}
             }
         }
     }
@@ -62,7 +63,7 @@ public class UserInterface {
                 + "\u001B[38;2;186;32;58m" +
                 "\n\n0) Return to Main Menu" + TextColors.RESET);
 
-        int command = TextColors.ENTER_YOUR_COMMAND();
+        int command = inputValidityChecker(0, 4, "Please enter selections from menu only.");
 
         while (running) {
             switch (command) {
@@ -70,13 +71,10 @@ public class UserInterface {
                 case 2 -> processOrderChips();
                 case 3 -> processOrderDrink();
                 case 4 -> processSignatureMenu();
-                case 0 -> {
-                    return;
-                }
-                default -> TextColors.ERROR("ERROR: Please enter selections from menu only.");
+                case 0 -> {return;}
+                default -> {}
             }
         }
-
     }
 
     private void processOrderNewSandwich() {
@@ -91,15 +89,15 @@ public class UserInterface {
                     2) Medium  (8")
                     3) Large   (12")""");
 
-            option = TextColors.ENTER_YOUR_COMMAND();
-            int breadSize;
-            switch (option) {
+            option = inputValidityChecker(1, 3, "Please enter size selections from menu only.");
+            int breadSize = switch (option) {
                 case 1 -> breadSize = 4;
                 case 2 -> breadSize = 8;
                 case 3 -> breadSize = 12;
-                default -> TextColors.ERROR("ERROR: Please enter size selections from menu only.");
-            }
+                default -> throw new IllegalArgumentException(TextColors.ERROR("ERROR: Please enter size selections from menu only."));
+            };
 
+            TextColors.PAGE_HEADER("%d\" Sandwich: Select Bread Type".formatted(breadSize));
             TextColors.INSTRUCT("\nSelect the type of bread you want:");
 
             //Checks size first to update calorie and price listing.
@@ -121,31 +119,33 @@ public class UserInterface {
                 TextColors.MENU_LISTING(inventory.getBreads().get(i));
 
             }
-            option = TextColors.ENTER_YOUR_COMMAND();
-            String breadType;
+            System.out.println();
 
-            boolean validSelection = false;
-            while (!validSelection) {
-                try {
-                    for (int i = 0; i < inventory.getBreads().size(); i++) {
-                        if (option == inventory.getBreads().get(i).getId()) {
-                            breadType = inventory.getBreads().get(i).getName();
-                            validSelection = true;
-                            break;
-                        }
-                    }
+            String breadType = inputValidityChecker(inventory.getBreads(), "Please enter bread selections from menu only.");
+            System.out.println(breadType);
 
-                    if (!validSelection) {
-                        throw new IllegalArgumentException(
-                                TextColors.ERROR("ERROR: Please enter bread selections from menu only.")
-                        );
-                    }
+//            boolean validOption = false;
+//            while (!validOption) {
+//                try {
+//                    for (Ingredients bread : inventory.getBreads()) {
+//                        if (option == bread.getId()) {
+//                            breadType = bread.getName();
+//                            validOption = true;
+//                            break;
+//                        }
+//                    }
+//
+//                    if (!validOption) {
+//                        throw new IllegalArgumentException(
+//                                TextColors.ERROR("ERROR: Please enter bread selections from menu only.")
+//                        );
+//                    }
+//
+//                } catch (IllegalArgumentException e) {
+//                    System.out.println(e.getMessage());
+//                }
+//            }
 
-                } catch (IllegalArgumentException e) {
-                    System.out.println(e.getMessage());
-                }
-                option = TextColors.ENTER_YOUR_COMMAND();
-            }
 
             TextColors.INSTRUCT("");
         }
@@ -169,5 +169,33 @@ public class UserInterface {
 
     private void processReceiptLookup() {
 
+    }
+    private int inputValidityChecker(int minSelection, int maxSelection, String errorMessage) {
+        while (true) {
+            try {
+                int option = TextColors.ENTER_YOUR_COMMAND();
+
+                if (option < minSelection || option > maxSelection) {
+                    throw new IllegalArgumentException(
+                            TextColors.ERROR("ERROR: " + errorMessage));
+                }
+                return option;
+
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+    public String inputValidityChecker(ArrayList<Ingredients> list, String errorMessage){
+        while (true) {
+            int option = TextColors.ENTER_YOUR_COMMAND();
+
+            for (Ingredients ingredient : list) {
+                if (option == ingredient.getId()) {
+                    return ingredient.getName();
+                }
+            }
+            System.out.println(errorMessage);
+        }
     }
 }

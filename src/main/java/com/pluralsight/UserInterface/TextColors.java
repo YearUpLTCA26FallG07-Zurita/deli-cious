@@ -46,7 +46,7 @@ public class TextColors {
         while (true) {
             try {
 
-                System.out.print(commandYellow + "\nEnter your command: " + RESET);
+                System.out.print(commandYellow + "Enter your command: " + RESET);
                 result = scanner.nextInt();
                 scanner.nextLine();
                 return result;
@@ -63,9 +63,12 @@ public class TextColors {
     public static String ERROR(String bodyText){
 
         String errorRed = "\u001B[38;2;186;32;58m";
-        String border = BOLD + "=".repeat(bodyText.length()) + "\n";
+        String border = BOLD + "=".repeat(bodyText.length());
 
-        return errorRed + border + bodyText + "\n" + border + RESET;
+        return errorRed
+                + border + "\n"
+                + bodyText + "\n"
+                + border + RESET;
     }
 
     //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
@@ -88,7 +91,7 @@ public class TextColors {
     public static void MENU_LISTING(String bodyText){
         String menuBlue = "\u001B[38;2;157;191;229m";
 
-        System.out.println(menuBlue + bodyText + RESET);
+        System.out.println(menuBlue + bodyText + "\n" + RESET);
     }
     public static void MENU_LISTING(Ingredients ingredients){
         String menuBlue = "\u001B[38;2;157;191;229m";
