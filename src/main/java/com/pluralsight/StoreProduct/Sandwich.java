@@ -1,6 +1,7 @@
 package com.pluralsight.StoreProduct;
 
 import com.pluralsight.DeliDataManager.Ingredients;
+import com.pluralsight.UserInterface.TextColors;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -104,5 +105,34 @@ public class Sandwich extends Product{
 
     public boolean isToasted() {return isToasted;}                                                                      //Bread needs to be toasted?
     public void setToasted(boolean toasted) {isToasted = toasted;}
+
+    //Sandwich Building Methods
+    public int processRequestBreadSize(int option){
+        int breadSize = switch (option) {
+            case 1 -> breadSize = 4;
+            case 2 -> breadSize = 8;
+            case 3 -> breadSize = 12;
+            default ->
+                    throw new IllegalArgumentException(TextColors.ERROR("ERROR: Please enter size selections from menu only."));
+        };
+        return breadSize;
+    }
+    public Ingredients processRequestMeatTopppings(int option, Ingredients meatOption1, String orderPreview, boolean wantsExtra){
+        switch (option) {
+            case 1 -> {
+                meatOption1.setPrice(meatOption1.getPrice().add(meatOption1.getPriceExtra()));
+            }
+            case 2 -> {
+                meatOption1.setWantsExtra(wantsExtra);
+                for (Ingredients meat : inventory.getMeats()) {
+                    System.out.println(meatOption1.toString(wantsExtra));
+                }
+//                TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
+//                TextColors.INSTRUCT("Select another meat topping:");
+            }
+            case 3 -> TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
+        }
+        return null;
+    }
 }
 
