@@ -125,6 +125,7 @@ public class Ingredients {
     }
 
 
+
     @Override
     public String toString() {
         return "%d) %-30s (%3d cal.)       $%.2f".formatted(id, name, calories, price);

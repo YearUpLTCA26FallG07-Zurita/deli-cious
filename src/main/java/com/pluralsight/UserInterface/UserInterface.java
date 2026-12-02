@@ -13,10 +13,10 @@ import java.util.Collections;
 
 public class UserInterface {
     private boolean running = true;
-    private Ingredients inventory = new Ingredients();
-    private Sandwich sandwich = new Sandwich();
-    private Chips chips = new Chips();
-    private Drink drink = new Drink();
+    private final Ingredients inventory = new Ingredients();
+    private final Sandwich sandwich = new Sandwich();
+    private final Chips chips = new Chips();
+    private final Drink drink = new Drink();
 
     public UserInterface() {
     }
@@ -106,35 +106,48 @@ public class UserInterface {
 
             TextColors.INSTRUCT("Select the type of bread you want:");
 
-            //Checks size first to update calorie and price listing.
-            for (int i = 0; i < inventory.getBreads().size(); i++) {
-                switch (option) {
-                    case 1 -> inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(5.50));
-                    case 2 -> {
-                        inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(7.00));
-                        inventory.getBreads().get(i).setCalories(
-                                inventory.getBreads().get(i).getCalories() * 2);
-                    }
-                    case 3 -> {
-                        inventory.getBreads().get(i).setPrice(BigDecimal.valueOf(8.50));
-                        inventory.getBreads().get(i).setCalories(
-                                inventory.getBreads().get(i).getCalories() * 3);
-                    }
-                }
-            }
+            inventory.increasePriceBySize(option);
+
             displayIngredients(inventory.getBreads());
 
-            String breadType = inputValidityChecker(inventory.getBreads(), "Please enter bread selections from menu only.");
+            Ingredients breadType = inputValidityChecker(inventory.getBreads(), "Please enter bread selections from menu only.");
 
-            String orderPreview = "%d\" %s Sandwich".formatted(breadSize, breadType);
+            String orderPreview = "%d\" %s Sandwich".formatted(breadSize, breadType.getName());
             TextColors.PAGE_HEADER(orderPreview + ": Select Meat Toppings");
             TextColors.INSTRUCT("Select your meat toppings:");
 
             displayIngredients(inventory.getMeats());
 
-            String meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter bread selections from menu only.");
+            Ingredients meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter bread selections from menu only.");
 
-            System.out.println(meatOption1);
+            TextColors.CONFIRM("You selected %s".formatted(meatOption1.getName()));
+            TextColors.INSTRUCT("Would you like to add extra %s to your sandwich? (+$%.2f)".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
+            TextColors.MENU_LISTING("""
+                    1) Yes
+                    2) No, add another topping
+                    3) No, add a cheese topping""");
+
+            option = inputValidityChecker(1, 2, "Please enter bread selections from menu only.");
+            switch (option) {
+                case 1 -> {
+                    meatOption1.setPrice(meatOption1.getPrice().add(meatOption1.getPriceExtra()));
+                    TextColors.CONFIRM("Extra %s added, for $%.2f extra!".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
+                    TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ Extra " + meatOption1.getName());
+                }
+                case 2 -> {
+                    inventory.getMeats().remove(meatOption1);
+                    int counter = 1;
+                    for (Ingredients meat : inventory.getMeats()){
+                        meat.setId(counter);
+                        counter++;
+                    }
+                    TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
+                    TextColors.INSTRUCT("Select another meat topping:");
+                    displayIngredients(inventory.getMeats());
+                }
+                case 3 -> TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
+            }
+
         }
     }
 
@@ -175,13 +188,13 @@ public class UserInterface {
         }
     }
 
-    public String inputValidityChecker(ArrayList<Ingredients> list, String errorMessage) {
+    public Ingredients inputValidityChecker(ArrayList<Ingredients> list, String errorMessage) {
         while (true) {
             int option = TextColors.ENTER_YOUR_COMMAND();
 
             for (Ingredients ingredient : list) {
                 if (option == ingredient.getId()) {
-                    return ingredient.getName();
+                    return ingredient;
                 }
             }
             System.out.println(errorMessage);
