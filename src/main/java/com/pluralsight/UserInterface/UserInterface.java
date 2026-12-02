@@ -132,14 +132,9 @@ public class UserInterface {
 
             displayIngredients(inventory.getMeats());
 
-            String meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter meat selections from menu only.");
+            String meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter bread selections from menu only.");
 
-            TextColors.INSTRUCT("Added %s.".formatted(meatOption1));
-            TextColors.MENU_LISTING("""
-                    1) Add extra (+$0.50)""");
-
-            String confirm = inputValidityChecker()
-
+            System.out.println(meatOption1);
         }
     }
 
@@ -193,14 +188,9 @@ public class UserInterface {
         }
     }
 
-    ArrayList<Ingredients> holder = new ArrayList<>();
     public void displayIngredients(ArrayList<Ingredients> list) {
-        int counter = 1;
-        for (Ingredients ingredient : list) {
-            ingredient.setId(counter);
-            counter++;
-            holder.add(ingredient);
-            TextColors.MENU_LISTING(ingredient);
+        for (Ingredients ingredients : list) {
+            TextColors.MENU_LISTING(ingredients);
         }
         System.out.println();
     }

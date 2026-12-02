@@ -23,9 +23,6 @@ public class Sandwich extends Product{
     private String      sauce2;
 
     private boolean     isToasted;
-    private boolean     wantsExtraMeat;
-    private boolean     wantsExtraCheese;
-    private boolean     wantsExtraSauce;
 
     //Parameterless constructor
     public Sandwich() {
@@ -42,17 +39,14 @@ public class Sandwich extends Product{
         this.sauce1             = null;
         this.sauce2             = null;
         this.isToasted          = false;
-        this.wantsExtraMeat     = false;
-        this.wantsExtraCheese   = false;
-        this.wantsExtraSauce    = false;
-    }
+            }
 
     public Sandwich( int breadSize, String name, BigDecimal priceTotal, double servingSize,                              // Super constructor
                     String breadType, String meat1, String meat2,                                         // Bread and meat options
                     String cheese1, String cheese2,                                                       // Cheese options
                     String regularTopping1, String regularTopping2, String regularTopping3,                             // Regular topping options
                     String sauce1, String sauce2,                                                                       // Sauce options
-                    boolean isToasted, boolean wantsExtraMeat, boolean wantsExtraCheese, boolean wantsExtraSauce)       // Extra add-on checkers
+                    boolean isToasted)       // Extra add-on checkers
     {
         super                   (name, priceTotal, servingSize);
         this.breadSize          = breadSize;
@@ -67,9 +61,6 @@ public class Sandwich extends Product{
         this.sauce1             = sauce1;
         this.sauce2             = sauce2;
         this.isToasted          = isToasted;
-        this.wantsExtraMeat     = wantsExtraMeat;
-        this.wantsExtraCheese   = wantsExtraCheese;
-        this.wantsExtraSauce    = wantsExtraSauce;
     }
     public BigDecimal extraMeat(boolean wantsExtraMeat){
 
@@ -116,15 +107,5 @@ public class Sandwich extends Product{
 
     public boolean isToasted() {return isToasted;}                                                                      //Bread needs to be toasted?
     public void setToasted(boolean toasted) {isToasted = toasted;}
-
-    public boolean isWantsExtraMeat() {return wantsExtraMeat;}                                                          //Customer wants extra meat?
-    public void setWantsExtraMeat(boolean wantsExtraMeat) {this.wantsExtraMeat = wantsExtraMeat;}
-
-    public boolean isWantsExtraCheese() {return wantsExtraCheese;}                                                      //Customer wants extra cheese?
-    public void setWantsExtraCheese(boolean wantsExtraCheese) {this.wantsExtraCheese = wantsExtraCheese;}
-
-    public boolean isWantsExtraSauce() {return wantsExtraSauce;}                                                        //Customer wants extra sauce?
-    public void setWantsExtraSauce(boolean wantsExtraSauce) {this.wantsExtraSauce = wantsExtraSauce;}
-
 }
 
