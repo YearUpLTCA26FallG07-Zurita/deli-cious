@@ -118,36 +118,49 @@ public class UserInterface {
             String orderPreview = "%d\" %s Sandwich".formatted(breadSize, breadType.getName());
 
             TextColors.PAGE_HEADER(orderPreview + ": Select Meat Toppings");
-            TextColors.INSTRUCT("Select your meat toppings:");
+            TextColors.INSTRUCT("Select a meat topping:");
 
             //Shows meat menu for first selection
             displayIngredients(inventory.getMeats());
 
-            meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter bread selections from menu only.");
+            meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter meat selections from menu only.");
 
             //Confirms selection and offers extra meat topping to customer.
             TextColors.CONFIRM("You selected %s".formatted(meatOption1.getName()));
             TextColors.INSTRUCT("Would you like to add extra %s to your sandwich? (+$%.2f)".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
             TextColors.MENU_LISTING("""
                     1) Yes
-                    2) No, add another topping
-                    3) No, add a cheese topping""");
+                    2) No
+                    
+                    3) Add a cheese topping""");
+            Ingredients meatOption2;
 
-            option = inputValidityChecker(1, 2, "Please enter bread selections from menu only.");
+            option = inputValidityChecker(1, 2, "Please enter options from menu only.");
             switch (option) {
                 case 1 -> {
-                    deli.processRequestMeatTopppings(option, meatOption1, orderPreview, true);
+                    deli.processRequestMeatTopppings(option, meatOption1);
                     TextColors.CONFIRM("Extra %s added, for $%.2f extra!".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
                     TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ Extra " + meatOption1.getName());
+
+                    displayIngredients(inventory.getMeats());
+
                 }
                 case 2 -> {
-                    deli.processRequestMeatTopppings(option, meatOption1, orderPreview, false);
+                    TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
+                    TextColors.INSTRUCT("Select your second meat topping:");
+                    displayIngredients(inventory.getMeats());
+                    meatOption2 = inputValidityChecker(inventory.getMeats(), "Please enter meat selections from menu only.");
+                    deli.processRequestMeatTopppings(option, meatOption2);
+
+                    meatOption2 = inputValidityChecker(inventory.getMeats(),"Please enter meat selections from menu only.");
+                    deli.processRequestMeatTopppings(option, meatOption1);
                 }
-                TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
-                TextColors.INSTRUCT("Select another meat topping:");
-                displayIngredients(inventory.getMeats());
+                case 3 -> TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
             }
-            case 3 -> TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
+            Ingredients cheeseOption1;
+            TextColors.INSTRUCT("Select a cheese topping: ");
+
+            //cheese menu
         }
     }
 
@@ -202,13 +215,6 @@ public class UserInterface {
     }
 
     public void displayIngredients(ArrayList<Ingredients> list) {
-        for (Ingredients ingredients : list) {
-            TextColors.MENU_LISTING(ingredients);
-        }
-        System.out.println();
-    }
-
-    public void displayIngredients(ArrayList<Ingredients> list, boolean hasExtra) {
         for (Ingredients ingredients : list) {
             TextColors.MENU_LISTING(ingredients);
         }

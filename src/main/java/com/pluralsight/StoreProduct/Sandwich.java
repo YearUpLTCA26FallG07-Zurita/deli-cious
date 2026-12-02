@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 public class Sandwich extends Product{
-    public Ingredients inventory;
+    public Ingredients inventory = new Ingredients();
 
     private int              breadSize;
 
@@ -117,22 +117,9 @@ public class Sandwich extends Product{
         };
         return breadSize;
     }
-    public Ingredients processRequestMeatTopppings(int option, Ingredients meatOption1, String orderPreview, boolean wantsExtra){
-        switch (option) {
-            case 1 -> {
-                meatOption1.setPrice(meatOption1.getPrice().add(meatOption1.getPriceExtra()));
-            }
-            case 2 -> {
-                meatOption1.setWantsExtra(wantsExtra);
-                for (Ingredients meat : inventory.getMeats()) {
-                    System.out.println(meatOption1.toString(wantsExtra));
-                }
-//                TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
-//                TextColors.INSTRUCT("Select another meat topping:");
-            }
-            case 3 -> TextColors.PAGE_HEADER(orderPreview = orderPreview + " w/ " + meatOption1.getName());
-        }
+    public Ingredients processRequestMeatTopppings(int option, Ingredients meatOption){
         return null;
     }
+
 }
 
