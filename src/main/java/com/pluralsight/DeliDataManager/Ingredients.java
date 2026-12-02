@@ -76,6 +76,7 @@ public class Ingredients {
     public ArrayList<Ingredients> getSauces() {return sauces;}
 
     public int getId() {return id;}
+    public void setId(int id) {this.id = id;}
 
     public String getName() {return name;}
 

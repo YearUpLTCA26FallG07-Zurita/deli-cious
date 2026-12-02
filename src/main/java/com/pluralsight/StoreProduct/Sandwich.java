@@ -71,6 +71,10 @@ public class Sandwich extends Product{
         this.wantsExtraCheese   = wantsExtraCheese;
         this.wantsExtraSauce    = wantsExtraSauce;
     }
+    public BigDecimal extraMeat(boolean wantsExtraMeat){
+
+    }
+
     @Override
     public Product newOrder(){
 
