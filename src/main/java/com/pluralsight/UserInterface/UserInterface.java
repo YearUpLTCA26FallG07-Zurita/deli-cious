@@ -107,12 +107,19 @@ public class UserInterface {
                     "0) Return to Main Menu");
 
 
-            int command = inputValidityChecker(0, 4, "Please enter selections from menu only.");
+            int command = inputValidityChecker(0, 5, "Please enter selections from menu only.");
             switch (command) {
                 case 1 -> System.out.println("hi");
                 case 2 -> processOrderChips();
                 case 3 -> processOrderDrink();
                 case 4 -> processSignatureMenu();
+                case 5 -> {
+                    if (!Product.ShoppingCart.isEmpty()) {
+                        processCheckOut();
+                    } else {
+                        System.out.println(TextColors.ERROR("Please enter selections from menu only."));
+                    }
+                }
                 case 0 -> {
                     return;
                 }
@@ -120,6 +127,10 @@ public class UserInterface {
                 }
             }
         }
+    }
+
+    private void processCheckOut() {
+        System.out.println("Works.");
     }
 
     private void processSetBreadSizeTypeRequest() {
@@ -290,7 +301,7 @@ public class UserInterface {
 
                 if (option < minSelection || option > maxSelection) {
                     throw new IllegalArgumentException(
-                            TextColors.ERROR("ERROR: " + errorMessage));
+                            TextColors.ERROR(errorMessage));
                 }
                 return option;
 

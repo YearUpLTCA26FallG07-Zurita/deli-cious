@@ -64,31 +64,35 @@ public class TextColors {
 
     //Holds the red-colored error string for exception handling and other errors.
     public static String ERROR(String bodyText){
+        bodyText = "ERROR: " + bodyText;
         String border = BOLD + "=".repeat(bodyText.length());
-        String errorLabel = BOLD_ITALIC + "ERROR: " + BOLD_ITALIC_OFF;
 
-        return errorRed
+        return errorRed + BOLD_ITALIC
                 + border + "\n"
-                + errorLabel + bodyText + "\n"
+                + bodyText + "\n"
                 + border + RESET;
     }
 
     //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
     public static void WARN(String bodyText){
+        bodyText = "WARNING: " + bodyText;
         String border = BOLD + "=".repeat(bodyText.length());
-        String warningLabel = BOLD_ITALIC + "WARNING: " + BOLD_ITALIC_OFF;
 
-        System.out.print(warningOrange
+        System.out.println(warningOrange + BOLD_ITALIC
                 + border + "\n"
-                + warningLabel + bodyText + "\n"
+                + bodyText + "\n"
                 + border + RESET);
     }
 
    //Holds the green-colored confirmation string that verifies a process has succeeded.
     public static void CONFIRM(String bodyText){
-        String border = BOLD + "=".repeat(bodyText.length()) + "\n";
+        bodyText = "SUCCESS: " + bodyText;
+        String border = BOLD + "=".repeat(bodyText.length());
 
-        System.out.print(confirmGreen + border + bodyText + "\n" + border + RESET);
+        System.out.print(confirmGreen + BOLD_ITALIC
+                + border + "\n"
+                + bodyText + "\n"
+                + border + RESET);
     }
 
     //Holds the light-blue-colored listing string that specifically displays menu options.
