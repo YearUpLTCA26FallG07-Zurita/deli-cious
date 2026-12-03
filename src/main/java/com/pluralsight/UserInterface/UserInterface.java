@@ -328,12 +328,57 @@ public class UserInterface {
             return;
         }
 
-        System.out.println(TextColors.BOLD + TextColors.UNDERLINE + "Shopping Cart:" + TextColors.RESET);
+        System.out.println(TextColors.BOLD + TextColors.UNDERLINE + "~ Shopping Cart ~" + TextColors.RESET);
+
+        // Sandwiches
         int counter = 1;
+        boolean labelPrinted = false;
         for (T item : cart) {
-            System.out.printf("%2d) %-41s x %d%n", counter, item.getName(), item.getCartQuantity());
-            counter++;
+            if (item instanceof Sandwich) {
+                if (!labelPrinted) {
+                    System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Sandwiches:" + TextColors.RESET);
+                    labelPrinted = true;
+                }
+                System.out.printf("%2d) %-41s x %d%n", counter, item.getName(), item.getCartQuantity());
+                counter++;
+            }
         }
-        System.out.println();
+        if (labelPrinted) {
+            System.out.println();
+        }
+
+        // Chips
+        counter = 1;
+        labelPrinted = false;
+        for (T item : cart) {
+            if (item instanceof Chips) {
+                if (!labelPrinted) {
+                    System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Chips:" + TextColors.RESET);
+                    labelPrinted = true;
+                }
+                System.out.printf("%2d) %-48s x %d%n", counter, item.getName(), item.getCartQuantity());
+                counter++;
+            }
+        }
+        if (labelPrinted) {
+            System.out.println();
+        }
+
+        // Drinks
+        counter = 1;
+        labelPrinted = false;
+        for (T item : cart) {
+            if (item instanceof Drink) {
+                if (!labelPrinted) {
+                    System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Drinks:" + TextColors.RESET);
+                    labelPrinted = true;
+                }
+                System.out.printf("%2d) %s %-41s x %d%n", counter, ((Drink) item).getContainerSize(), item.getName(), item.getCartQuantity());
+                counter++;
+            }
+        }
+        if (labelPrinted) {
+            System.out.println();
+        }
     }
 }
