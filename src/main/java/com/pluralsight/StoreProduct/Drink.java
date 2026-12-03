@@ -56,14 +56,26 @@ public class Drink extends Product {
         this.isDiet         = isDiet;
     }
 
+    public static ArrayList<Product> DrinksHolder = new ArrayList<>();
+    
     // size: 1 = small, 2 = medium, 3 = large
-    public static BigDecimal getPriceForSize(int size) {
-        return switch (size) {
-            case 1 -> new BigDecimal("2.00");
-            case 2 -> new BigDecimal("2.50");
-            case 3 -> new BigDecimal("3.00");
-            default -> throw new IllegalArgumentException("Drink size must be 1, 2, or 3.");
-        };
+    public static Drink getPriceForSize(Drink drink, int size) {
+        switch (size) {
+            case 1 -> {
+                drink.setPriceTotal(BigDecimal.valueOf(2.00));
+                drink.setContainerSize("Small");
+            }
+            case 2 -> {
+                drink.setPriceTotal(BigDecimal.valueOf(2.50));
+                drink.setContainerSize("Medium");
+            }
+            case 3 -> {
+                drink.setPriceTotal(BigDecimal.valueOf(3.00));
+                drink.setContainerSize("Large");
+            }
+            default -> {}
+        }
+        return drink;
     }
 
     public static ArrayList<Drink> getDrinksInventory() {return drinksInventory;}
@@ -80,10 +92,22 @@ public class Drink extends Product {
     public boolean isDiet() {return isDiet;}
     public void setDiet(boolean diet) {isDiet = diet;}
 
+
     @Override
     public Product pickProduct(Product item){
-        return null;
-    }
+        if (item instanceof Drink drink) {
+            if (Product.ShoppingCart.contains(drink)) {
+                drink.setCartQuantity(drink.getCartQuantity() + 1);
+            } else {
+                drink.setCartQuantity(1);
+                Product.ShoppingCart.add(drink);
+            }
+            if (!DrinksHolder.contains(drink)) {
+                DrinksHolder.add(drink);
+            }
+        }
+        return item;
+    };
     @Override
     public void cancelOrder() {
 

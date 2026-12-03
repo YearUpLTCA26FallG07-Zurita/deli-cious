@@ -206,13 +206,13 @@ public class UserInterface {
 
         while (running) {
 
-            TextColors.INSTRUCT("Select a bag of chips to order:");
+            TextColors.INSTRUCT("Select a bag of chips to add to order:");
             displayInventory(Chips.getChipsInventory(), """
                     99) Remove Chips
                      0) Return to Main Menu"""); //todo fix 99
 
             displayCart(Chips.ChipsHolder);
-            Chips chipsSelection = inputValidityChecker(Chips.getChipsInventory(), "Please enter selections from menu only.");
+            Chips chipsSelection = inputValidityChecker(Chips.getChipsInventory(), "Please enter chip selections from menu only.");
 
             if (chipsSelection == null) {
                 Chips.ChipsHolder.clear();
@@ -229,10 +229,46 @@ public class UserInterface {
 //            }
             TextColors.PAGE_HEADER("Add Another Bag of Chips");
         }
-    }
+    } //todo re-enable thread sleep when done
 
     private void processOrderDrink() {
+        TextColors.PAGE_HEADER("Order A Drink");
 
+        while (running) {
+            TextColors.INSTRUCT("Select a drink to add to order:");
+            displayInventory(Drink.getDrinksInventory(), """
+                    99) Remove Drinks
+                     0) Return to Main Menu"""); //todo fix 99
+
+            displayCart(Drink.DrinksHolder);
+            Drink drinkSelection = inputValidityChecker(Drink.getDrinksInventory(), "Please enter drink selections from menu only.");
+
+            if (drinkSelection == null) {
+                Drink.DrinksHolder.clear();
+                System.out.println();
+                return;
+            }
+            TextColors.PAGE_HEADER("%s: Select Cup Size".formatted(drinkSelection.getName()));
+            TextColors.INSTRUCT("Select a drink size:");
+            TextColors.MENU_LISTING("""
+                    1) Small            ($2.00)
+                    2) Medium           ($2.50)
+                    3) Large            ($3.00)
+                    """);
+
+            int drinkSize = inputValidityChecker(1, 3, "Please enter size selections from menu only.");
+
+            drink.getPriceForSize(drinkSelection, drinkSize);
+            drink.pickProduct(drinkSelection);
+
+            TextColors.CONFIRM("%s \"%s\" has been added to cart!".formatted(drinkSelection.getContainerSize(), drinkSelection.getName()));
+//            try {
+//                Thread.sleep(2000);
+//            } catch (InterruptedException e) {
+//                Thread.currentThread().interrupt();
+//            }
+            TextColors.PAGE_HEADER("Add Another Drink");
+        }
     }
 
     private void processSignatureMenu() {
