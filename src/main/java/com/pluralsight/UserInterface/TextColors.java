@@ -64,19 +64,25 @@ public class TextColors {
 
         String errorRed = "\u001B[38;2;186;32;58m";
         String border = BOLD + "=".repeat(bodyText.length());
+        String errorLabel = BOLD_ITALIC + "ERROR: " + BOLD_ITALIC_OFF;
 
         return errorRed
                 + border + "\n"
-                + bodyText + "\n"
+                + errorLabel + bodyText + "\n"
                 + border + RESET;
     }
 
     //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
     public static void WARN(String bodyText){
-        String warningOrange = "\u001B[38;2;205;119;62m";
-        String border = BOLD + "=".repeat(bodyText.length()) + "\n";
 
-        System.out.print(warningOrange + border + bodyText + "\n" + border + RESET);
+        String warningOrange = "\u001B[38;2;205;119;62m";
+        String border = BOLD + "=".repeat(bodyText.length());
+        String warningLabel = BOLD_ITALIC + "WARNING: " + BOLD_ITALIC_OFF;
+
+        System.out.print(warningOrange
+                + border + "\n"
+                + warningLabel + bodyText + "\n"
+                + border + RESET);
     }
 
    //Holds the green-colored confirmation string that verifies a process has succeeded.
@@ -93,10 +99,10 @@ public class TextColors {
 
         System.out.println(menuBlue + bodyText + "\n" + RESET);
     }
-    public static void MENU_LISTING(Ingredients ingredients){
+    public static <T> void MENU_LISTING(T item){
         String menuBlue = "\u001B[38;2;157;191;229m";
 
-        System.out.println(menuBlue + ingredients + RESET);
+        System.out.println(menuBlue + item + RESET);
     }
 
     //Holds the light-yellow-colored header string that identifies which area of menu navigation the program is currently on.
