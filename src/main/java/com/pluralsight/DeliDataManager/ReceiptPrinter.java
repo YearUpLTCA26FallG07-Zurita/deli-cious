@@ -14,7 +14,7 @@ public class ReceiptPrinter {
     public static void saveReceipt(ArrayList<Product> ShoppingCart) {
 
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
-        String fileName = "C:\\Users\\zurit\\pluralsight\\capstones\\deli-cious-bodega\\src\\main\\receipts\\" + LocalDateTime.now().format(fmt) + ".txt";
+        String fileName = "src\\main\\java\\com\\pluralsight\\receipts" + LocalDateTime.now().format(fmt) + ".txt";
 
         try (BufferedWriter receipt = new BufferedWriter(new FileWriter(fileName))) {
             for (Product item : Product.ShoppingCart){
