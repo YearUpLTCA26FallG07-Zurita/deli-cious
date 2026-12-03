@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import static com.pluralsight.UserInterface.UserInterface.SandwichBuild;
+
 public class Sandwich extends Product{
     public Ingredients inventory = new Ingredients();
 
@@ -106,8 +108,16 @@ public class Sandwich extends Product{
     public boolean isToasted() {return isToasted;}                                                                      //Bread needs to be toasted?
     public void setToasted(boolean toasted) {isToasted = toasted;}
 
+    public BigDecimal getSandwichPrice() {
+        BigDecimal total = breadType.getPrice();
+        for (Ingredients ingredient : SandwichBuild) {
+            total = total.add(ingredient.getPrice());
+        }
+        return total;
+    }
+
     //Sandwich Building Methods
-    public int processRequestBreadSize(int option){
+    public int updateBreadSize(int option){
         int breadSize = switch (option) {
             case 1 -> breadSize = 4;
             case 2 -> breadSize = 8;
@@ -117,7 +127,19 @@ public class Sandwich extends Product{
         };
         return breadSize;
     }
-    public Ingredients processRequestMeatTopppings(int option, Ingredients meatOption){
+    public Ingredients processAddTopppings(Ingredients topping, int nextStep){
+        switch (nextStep) {
+            case 1 -> {
+                topping.setName("EXTRA " + topping.getName());
+                topping.setPrice(topping.getPrice().add(topping.getPriceExtra()));
+                SandwichBuild.add(topping);
+            }
+            case 2 -> SandwichBuild.add(topping);
+
+        }
+
+
+        SandwichBuild.add(topping);
         return null;
     }
 
