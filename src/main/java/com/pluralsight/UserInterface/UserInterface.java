@@ -91,11 +91,21 @@ public class UserInterface {
             TextColors.MENU_LISTING("""
                 1) Sandwich
                 2) Chips
-                3) Drinks"""
-                    + TextColors.BOLD + TextColors.UNDERLINE + "\u001B[38;2;229;87;139m" +      //todo Find a way to simplify this
-                    "\n\n4) View Signature Combos"
-                    + "\u001B[38;2;186;32;58m" +
-                    "\n\n0) Return to Main Menu" + TextColors.RESET);
+                3) Drinks""");
+
+            if (!Product.ShoppingCart.isEmpty()) {
+                TextColors.MENU_LISTING(
+                        TextColors.BOLD + TextColors.UNDERLINE + TextColors.headerYellow +
+                                "4) Go to Checkout\n" + TextColors.RESET +
+                                TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
+                                "5) View Signature Menu");
+            } else {
+                TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
+                        "4) View Signature Menu");
+            }
+            TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.errorRed +
+                    "0) Return to Main Menu");
+
 
             int command = inputValidityChecker(0, 4, "Please enter selections from menu only.");
             switch (command) {

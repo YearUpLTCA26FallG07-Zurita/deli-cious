@@ -14,6 +14,14 @@ public class TextColors {
     public static String BOLD_ITALIC = "\u001B[1m\u001B[3m";
     public static String BOLD_ITALIC_OFF = "\u001B[22m\u001B[23m";
 
+    public static String errorRed = "\u001B[38;2;186;32;58m";
+    public static String warningOrange = "\u001B[38;2;205;119;62m";
+    public static String commandYellow = "\u001B[38;2;255;190;0m";
+    public static String headerYellow = "\u001B[38;2;232;221;102m";
+    public static String confirmGreen = "\u001B[38;2;0;204;113m";
+    public static String menuBlue = "\u001B[38;2;157;191;229m";
+    public static String instructWhite = "\u001B[38;2;255;255;255m";
+
     //todo TITLE:                 color = ... , text = DELIcious ASCII Logo
 
     // Holds the tan-gradient border string that separates pages from one another.
@@ -32,20 +40,15 @@ public class TextColors {
 
     //Holds the white-colored instruction string that communicates to the customer what needs to be done.
     public static void INSTRUCT(String bodyText){
-        String instructWhite = "\u001B[38;2;255;255;255m";
         System.out.println(instructWhite + BOLD_ITALIC + bodyText + "\n" + RESET);
     }
 
     //Holds the golden-colored command prompt with scanner built-in.
     public static int ENTER_YOUR_COMMAND() {
-
         int result;
-        String commandYellow = "\u001B[38;2;255;190;0m";
-        String errorRed = "\u001B[38;2;186;32;58m";
 
         while (true) {
             try {
-
                 System.out.print(commandYellow + "Enter your command: " + RESET);
                 result = scanner.nextInt();
                 scanner.nextLine();
@@ -61,8 +64,6 @@ public class TextColors {
 
     //Holds the red-colored error string for exception handling and other errors.
     public static String ERROR(String bodyText){
-
-        String errorRed = "\u001B[38;2;186;32;58m";
         String border = BOLD + "=".repeat(bodyText.length());
         String errorLabel = BOLD_ITALIC + "ERROR: " + BOLD_ITALIC_OFF;
 
@@ -74,8 +75,6 @@ public class TextColors {
 
     //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
     public static void WARN(String bodyText){
-
-        String warningOrange = "\u001B[38;2;205;119;62m";
         String border = BOLD + "=".repeat(bodyText.length());
         String warningLabel = BOLD_ITALIC + "WARNING: " + BOLD_ITALIC_OFF;
 
@@ -87,7 +86,6 @@ public class TextColors {
 
    //Holds the green-colored confirmation string that verifies a process has succeeded.
     public static void CONFIRM(String bodyText){
-        String confirmGreen = "\u001B[38;2;0;204;113m";
         String border = BOLD + "=".repeat(bodyText.length()) + "\n";
 
         System.out.print(confirmGreen + border + bodyText + "\n" + border + RESET);
@@ -100,14 +98,11 @@ public class TextColors {
         System.out.println(menuBlue + bodyText + "\n" + RESET);
     }
     public static <T> void MENU_LISTING(T item){
-        String menuBlue = "\u001B[38;2;157;191;229m";
-
         System.out.println(menuBlue + item + RESET);
     }
 
     //Holds the light-yellow-colored header string that identifies which area of menu navigation the program is currently on.
     public static void PAGE_HEADER(String headerText){
-        String headerYellow = "\u001B[38;2;232;221;102m";
         BORDER();
         System.out.println(headerYellow + BOLD_ITALIC + headerText + BOLD_ITALIC_OFF);
         BORDER();
