@@ -1,5 +1,7 @@
 package com.pluralsight.StoreProduct;
 
+import com.pluralsight.UserInterface.TextColors;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,7 +43,6 @@ public class Chips extends Product {
         super(0, "Chips", 0, 0.0, BigDecimal.ZERO);
         this.containsGluten = false;
         this.containsDairy  = false;
-        this.cartQuantity   = 0;
     }
 
     public Chips(int id, String name, int calories, double servingSize, BigDecimal priceTotal,
@@ -60,15 +61,18 @@ public class Chips extends Product {
     public boolean isContainsDairy() {return containsDairy;}
     public void setContainsDairy(boolean containsDairy) {this.containsDairy = containsDairy;}
 
-    public int getCartQuantity() {return cartQuantity;}
-    public void setCartQuantity(int cartQuantity) {this.cartQuantity = cartQuantity;}
-
     @Override
-    public Product addToOrder(Product item, int option) {
-        switch (option) {
-            case 1 -> ShoppingCart.add(item);
-            case 2 -> cancelOrder();
-            case 0 -> {}
+    public Product pickProduct(Product item) {
+        if (item instanceof Chips chip) {
+            if (Product.ShoppingCart.contains(chip)) {
+                chip.setCartQuantity(chip.getCartQuantity() + 1);
+            } else {
+                chip.setCartQuantity(1);
+                Product.ShoppingCart.add(chip);
+            }
+            if (!ChipsHolder.contains(chip)) {
+                ChipsHolder.add(chip);
+            }
         }
         return item;
     }

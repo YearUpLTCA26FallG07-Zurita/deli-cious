@@ -37,7 +37,6 @@ public class Drink extends Product {
     private boolean containsDairy;
     private String  containerSize;
     private boolean isDiet;
-    private int     cartQuantity;
 
     public Drink() {
         super(0, "Drink", 0, 0.0, BigDecimal.ZERO);
@@ -45,7 +44,6 @@ public class Drink extends Product {
         this.containsDairy  = false;
         this.containerSize  = "Cup";
         this.isDiet         = false;
-        this.cartQuantity   = 0;
     }
 
     public Drink(int id, String name, int calories, double servingSize, BigDecimal priceTotal,
@@ -56,7 +54,6 @@ public class Drink extends Product {
         this.containsDairy  = containsDairy;
         this.containerSize  = containerSize;
         this.isDiet         = isDiet;
-        this.cartQuantity   = cartQuantity;
     }
 
     // size: 1 = small, 2 = medium, 3 = large
@@ -83,11 +80,8 @@ public class Drink extends Product {
     public boolean isDiet() {return isDiet;}
     public void setDiet(boolean diet) {isDiet = diet;}
 
-    public int getCartQuantity() {return cartQuantity;}
-    public void setCartQuantity(int cartQuantity) {this.cartQuantity = cartQuantity;}
-
     @Override
-    public Product addToOrder(Product item, int option){
+    public Product pickProduct(Product item){
         return null;
     }
     @Override

@@ -6,6 +6,7 @@ import com.pluralsight.StoreProduct.Chips;
 import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Product;
 import com.pluralsight.StoreProduct.Sandwich;
+import jdk.swing.interop.SwingInterOpUtils;
 import org.w3c.dom.Text;
 
 import java.math.BigDecimal;
@@ -74,18 +75,18 @@ public class UserInterface {
                 case 1 -> menuNewOrder();
                 case 2 -> processFavoritesMenu();
                 case 3 -> processReceiptLookup();
-                case 0 -> {
-                    return;
-                }
-                default -> {
-                }
+                case 0 -> {return;}
+                default -> {}
             }
         }
     }
 
     private void menuNewOrder() {
+        int counter = 1;
         while (running) {
+
             TextColors.PAGE_HEADER("Place New Order");
+            displayCart(Product.ShoppingCart);
             TextColors.INSTRUCT("What would you like to order today?");
             TextColors.MENU_LISTING("""
                 1) Sandwich
@@ -154,78 +155,69 @@ public class UserInterface {
     } //legacy method
 
     public void processSetMeatToppingsRequest() {//Step 3: Choose Meat Toppings]--------------------------------------------------------------------------------------------------------------------
-        Ingredients meatOption1;
-        Ingredients meatOption2;
-
-        //Label that updates with input and previews sandwich order in header.
-        String orderPreview;
+//        Ingredients meatOption1;
+//        Ingredients meatOption2;
+//
+//        Label that updates with input and previews sandwich order in header.
+//        String orderPreview;
 //        if (breadType.getId() == 4) {
 //            orderPreview = "%d\" %s".formatted(breadSize, breadType.getName());
 //        } else {
 //            orderPreview = "%d\" %s Sandwich".formatted(breadSize, breadType.getName());
 //        }
-
-        while (running) {
+//
+//        while (running) {
 //            TextColors.PAGE_HEADER(orderPreview + ": Select Meat Toppings");
-            TextColors.INSTRUCT("Select a meat topping:");
-
-            //Shows meat menu for first selection
-            displayInventory(inventory.getMeats());
-
-            meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter meat selections from menu only.");
-
-            //Confirms selection and offers to add extra meat topping on sandwich.
-            TextColors.CONFIRM("You selected %s".formatted(meatOption1.getName()));
-            TextColors.INSTRUCT("Would you like to add extra %s to your sandwich? (+$%.2f)".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
-            TextColors.MENU_LISTING("""
-                    1) Yes
-                    2) Add another meat topping
-                    3) Change meat topping
-                    4) Go to cheese toppings
-                    
-                    0) Cancel order""");
-
-            option = inputValidityChecker(0, 4, "Please enter options from menu only.");
-
-        }
+//            TextColors.INSTRUCT("Select a meat topping:");
+//
+//            //Shows meat menu for first selection
+//            displayInventory(inventory.getMeats());
+//
+//            meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter meat selections from menu only.");
+//
+//            //Confirms selection and offers to add extra meat topping on sandwich.
+//            TextColors.CONFIRM("You selected %s".formatted(meatOption1.getName()));
+//            TextColors.INSTRUCT("Would you like to add extra %s to your sandwich? (+$%.2f)".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
+//            TextColors.MENU_LISTING("""
+//                    1) Yes
+//                    2) Add another meat topping
+//                    3) Change meat topping
+//                    4) Go to cheese toppings
+//
+//                    0) Cancel order""");
+//
+//            option = inputValidityChecker(0, 4, "Please enter options from menu only.");
+//
+//        }
     } //legacy method
-
 
     private void processOrderChips() {
         TextColors.PAGE_HEADER("Order A Bag of Chips");
 
         while (running) {
-            TextColors.INSTRUCT("Select a bag of chips to order:");
-            displayInventory(Chips.getChipsInventory());
 
+            TextColors.INSTRUCT("Select a bag of chips to order:");
+            displayInventory(Chips.getChipsInventory(), """
+                    99) Remove Chips
+                     0) Return to Main Menu"""); //todo fix 99
+
+            displayCart(Chips.ChipsHolder);
             Chips chipsSelection = inputValidityChecker(Chips.getChipsInventory(), "Please enter selections from menu only.");
 
             if (chipsSelection == null) {
+                Chips.ChipsHolder.clear();
                 System.out.println();
                 return;
             }
+            chips.pickProduct(chipsSelection);
 
-            if (Chips.ChipsHolder.contains(chipsSelection)) {
-                chipsSelection.setCartQuantity(chipsSelection.getCartQuantity() + 1);
-                TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(chipsSelection.getName()));
-            } else {
-                chipsSelection.setCartQuantity(1);
-                Chips.ChipsHolder.add(chipsSelection);
-                TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(chipsSelection.getName()));
-            }
-            int counter = 1;
-
-            for (Chips chips : Chips.ChipsHolder) {
-                System.out.printf("%d) %10s x %d\n", counter, chips.getName(), chips.getCartQuantity());
-                counter++;
-            }
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(chipsSelection.getName()));
+//            try {
+//                Thread.sleep(2000);
+//            } catch (InterruptedException e) {
+//                Thread.currentThread().interrupt();
+//            }
             TextColors.PAGE_HEADER("Add Another Bag of Chips");
-
         }
     }
 
@@ -279,10 +271,23 @@ public class UserInterface {
         }
     }
 
-    public <T> void displayInventory(ArrayList<T> list) {
+    public <T> void displayInventory(ArrayList<T> list, String exitMessage) {
         for (T item : list) {
             TextColors.MENU_LISTING(item);
         }
-        TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + "\n0) Cancel order");
+        TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + "\n" + exitMessage);
+    }
+    public <T extends Product> void displayCart(ArrayList<T> cart) {
+        if (cart.isEmpty()) {
+            return;
+        }
+
+        System.out.println(TextColors.BOLD + TextColors.UNDERLINE + "Shopping Cart:" + TextColors.RESET);
+        int counter = 1;
+        for (T item : cart) {
+            System.out.printf("%2d) %-41s x %d%n", counter, item.getName(), item.getCartQuantity());
+            counter++;
+        }
+        System.out.println();
     }
 }

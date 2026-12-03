@@ -129,7 +129,7 @@ public class Ingredients extends Product {
     }
 
     @Override
-    public Product addToOrder(Product item, int option){
+    public Product pickProduct(Product item){
         return null;
     }
 

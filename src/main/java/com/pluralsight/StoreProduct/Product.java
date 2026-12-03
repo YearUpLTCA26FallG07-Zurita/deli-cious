@@ -12,6 +12,7 @@ public abstract class Product {
     private int calories;
     private double servingSize;
     private BigDecimal priceTotal;
+    private int cartQuantity;
 
     public static ArrayList<Product> ShoppingCart = new ArrayList<>();
     public static ArrayList<Product> DrinksHolder = new ArrayList<>();
@@ -42,11 +43,14 @@ public abstract class Product {
     public BigDecimal getPriceTotal() {return priceTotal;}
     public void setPriceTotal(BigDecimal priceTotal) {this.priceTotal = priceTotal;}
 
+    public int getCartQuantity() {return cartQuantity;}
+    public void setCartQuantity(int cartQuantity) {this.cartQuantity = cartQuantity;}
+
     public ArrayList<Product> getShoppingCart() {return ShoppingCart;}
 
 
 
-    public abstract Product addToOrder(Product item, int option);
+    public abstract Product pickProduct(Product item);
 
     public abstract void cancelOrder();
 
