@@ -116,9 +116,4 @@ public class Sandwich extends Product {
     public Product pickProduct(Product item){
         return null;
     }
-
-    @Override
-    public void cancelOrder() {
-        System.out.println("Order canceled.");
-    }
 }

@@ -26,6 +26,8 @@ public class UserInterface {
     }
 
     private void init() {
+        processCancelOrder();
+        testOrder();
         //todo filewriter and bonus filereader go here
 
     }
@@ -51,10 +53,8 @@ public class UserInterface {
                 false);
 
         Product.ShoppingCart.add(test);
-        ReceiptPrinter.saveReceipt(Product.ShoppingCart);
+        TextColors.CONFIRM("Sandwich added.");
     }
-
-    static int option;
 
     public void display() {
         System.out.println("Welcome to the DELI");      //todo Replace with TITLE
@@ -82,55 +82,52 @@ public class UserInterface {
     }
 
     private void menuNewOrder() {
-        int counter = 1;
         while (running) {
 
             TextColors.PAGE_HEADER("Place New Order");
             displayCart(Product.ShoppingCart);
             TextColors.INSTRUCT("What would you like to order today?");
             TextColors.MENU_LISTING("""
-                1) Sandwich
-                2) Chips
-                3) Drinks""");
+                    1) Sandwich
+                    2) Chips
+                    3) Drinks""");
 
-            if (!Product.ShoppingCart.isEmpty()) {
+            int maxOption = 4;
+            if (Product.ShoppingCart.isEmpty()) {
+                TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
+                        "4) View Signature Menu");
+            } else {
+                maxOption = 5;
                 TextColors.MENU_LISTING(
                         TextColors.BOLD + TextColors.UNDERLINE + TextColors.headerYellow +
                                 "4) Go to Checkout\n" + TextColors.RESET +
                                 TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
                                 "5) View Signature Menu");
-            } else {
-                TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
-                        "4) View Signature Menu");
             }
             TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.errorRed +
-                    "0) Return to Main Menu");
+                    "0) Cancel Order");
 
+            int command = TextColors.ENTER_YOUR_COMMAND();
+            while (command < 0 || command > maxOption) {
+                System.out.println(TextColors.ERROR("Please enter selections from menu only."));
+                command = TextColors.ENTER_YOUR_COMMAND();
+            }
 
-            int command = inputValidityChecker(0, 5, "Please enter selections from menu only.");
             switch (command) {
                 case 1 -> System.out.println("hi");
                 case 2 -> processOrderChips();
                 case 3 -> processOrderDrink();
-                case 4 -> processSignatureMenu();
-                case 5 -> {
-                    if (!Product.ShoppingCart.isEmpty()) {
-                        processCheckOut();
+                case 4 -> {
+                    if (Product.ShoppingCart.isEmpty()) {
+                        processSignatureMenu();
                     } else {
-                        System.out.println(TextColors.ERROR("Please enter selections from menu only."));
+                        processCheckOut();
                     }
                 }
-                case 0 -> {
-                    return;
-                }
-                default -> {
-                }
+                case 5 -> processSignatureMenu();
+                case 0 -> processCancelOrder();
             }
         }
-    }
-
-    private void processCheckOut() {
-        System.out.println("Works.");
     }
 
     private void processSetBreadSizeTypeRequest() {
@@ -283,11 +280,33 @@ public class UserInterface {
     }
 
     private void processSignatureMenu() {
+        System.out.println("Signature menu");
+
+
 
     }
 
     private void processFavoritesMenu() {
 
+    }
+
+    private void processCheckOut() {
+        TextColors.PAGE_HEADER("Checkout: Order Preview");
+        TextColors.INSTRUCT("Review your current order:");
+        displayCart(Product.ShoppingCart);
+
+        TextColors.INSTRUCT("What would you like to do now?");
+        TextColors.MENU_LISTING("""
+                1) Proceed to payment
+                2) Continue Adding
+                
+                0) Cancel Order""");
+    }
+
+    private void processCancelOrder() {
+        TextColors.WARN("""
+                Are you sure you want to cancel?
+                This action cannot be undone.""");
     }
 
     private void processReceiptLookup() {
@@ -350,7 +369,7 @@ public class UserInterface {
                     System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Sandwiches:" + TextColors.RESET);
                     labelPrinted = true;
                 }
-                System.out.printf("%2d) %-41s x %d%n", counter, item.getName(), item.getCartQuantity());
+                System.out.printf("%2d) %-41s %n", counter, item.getName());
                 counter++;
             }
         }

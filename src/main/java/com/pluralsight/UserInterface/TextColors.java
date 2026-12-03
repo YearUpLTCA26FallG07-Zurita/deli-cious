@@ -63,36 +63,36 @@ public class TextColors {
     }
 
     //Holds the red-colored error string for exception handling and other errors.
-    public static String ERROR(String bodyText){
+    public static String ERROR(String bodyText) {
         bodyText = "ERROR: " + bodyText;
-        String border = BOLD + "=".repeat(bodyText.length());
+        String border = BOLD + "=".repeat(longestLine(bodyText));
 
         return errorRed + BOLD_ITALIC
                 + border + "\n"
                 + bodyText + "\n"
-                + border + RESET;
+                + border + "\n" + RESET;
     }
 
     //Holds the orange-colored warning string that alerts the customer prior to carrying out certain actions.
-    public static void WARN(String bodyText){
+    public static void WARN(String bodyText) {
         bodyText = "WARNING: " + bodyText;
-        String border = BOLD + "=".repeat(bodyText.length());
+        String border = BOLD + "=".repeat(longestLine(bodyText));
 
         System.out.println(warningOrange + BOLD_ITALIC
                 + border + "\n"
                 + bodyText + "\n"
-                + border + RESET);
+                + border + "\n" + RESET);
     }
 
-   //Holds the green-colored confirmation string that verifies a process has succeeded.
-    public static void CONFIRM(String bodyText){
+    //Holds the green-colored confirmation string that verifies a process has succeeded.
+    public static void CONFIRM(String bodyText) {
         bodyText = "SUCCESS: " + bodyText;
-        String border = BOLD + "=".repeat(bodyText.length());
+        String border = BOLD + "=".repeat(longestLine(bodyText));
 
         System.out.print(confirmGreen + BOLD_ITALIC
                 + border + "\n"
                 + bodyText + "\n"
-                + border + RESET);
+                + border + "\n" + RESET);
     }
 
     //Holds the light-blue-colored listing string that specifically displays menu options.
@@ -110,6 +110,17 @@ public class TextColors {
         BORDER();
         System.out.println(headerYellow + BOLD_ITALIC + headerText + BOLD_ITALIC_OFF);
         BORDER();
+    }
+
+    private static int longestLine(String text) {
+        int longest = 0;
+        for (String line : text.split("\n")) {
+            String visible = line.replaceAll("\u001B\\[[;\\d]*m", "");
+            if (visible.length() > longest) {
+                longest = visible.length();
+            }
+        }
+        return longest;
     }
 
     //todo Receipt format           color = ...

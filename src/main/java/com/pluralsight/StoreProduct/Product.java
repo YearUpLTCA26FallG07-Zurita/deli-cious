@@ -47,10 +47,7 @@ public abstract class Product {
 
     public ArrayList<Product> getShoppingCart() {return ShoppingCart;}
 
-
     public abstract Product pickProduct(Product item);
-
-    public abstract void cancelOrder();
 
     @Override
     public String toString() {

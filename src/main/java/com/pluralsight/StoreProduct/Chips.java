@@ -76,9 +76,4 @@ public class Chips extends Product {
         }
         return item;
     }
-
-    @Override
-    public void cancelOrder() {
-
-    }
 }

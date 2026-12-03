@@ -106,9 +106,5 @@ public class Drink extends Product {
             }
         }
         return item;
-    };
-    @Override
-    public void cancelOrder() {
-
     }
 }
