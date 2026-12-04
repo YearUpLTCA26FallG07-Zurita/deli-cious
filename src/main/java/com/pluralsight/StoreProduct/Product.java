@@ -15,7 +15,6 @@ public abstract class Product {
     private int cartQuantity;
 
     public static ArrayList<Product> ShoppingCart = new ArrayList<>();
-    public static ArrayList<Product> SandwichHolder = new ArrayList<>();
 
     public Product() {}
 

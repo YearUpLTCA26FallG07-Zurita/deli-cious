@@ -14,40 +14,40 @@ public class Ingredients extends Product {
     private static final ArrayList<Ingredients> regularToppings = new ArrayList<>();
     private static final ArrayList<Ingredients> sauces = new ArrayList<>();
 
-    // Constructor order: id, name, calories, servingSize, price, priceExtra, containsGluten, containsDairy
-    public static final Ingredients WHITE_BREAD = new Ingredients(1, "White Bread", 135, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO, true, false);
-    public static final Ingredients WHEAT_BREAD = new Ingredients(2, "Wheat Bread", 125, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO, true, false);
-    public static final Ingredients RYE_BREAD   = new Ingredients(3, "Rye Bread",   120, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO, true, false);
-    public static final Ingredients WRAP        = new Ingredients(4, "Wrap",        105, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO, true, false);
+    // Constructor order: id, name, calories, servingSize, price, priceExtra
+    public static final Ingredients WHITE_BREAD = new Ingredients(1, "White Bread", 135, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO);
+    public static final Ingredients WHEAT_BREAD = new Ingredients(2, "Wheat Bread", 125, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO);
+    public static final Ingredients RYE_BREAD   = new Ingredients(3, "Rye Bread",   120, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO);
+    public static final Ingredients WRAP        = new Ingredients(4, "Wrap",        105, 1.0, BigDecimal.valueOf(5.50), BigDecimal.ZERO);
 
-    public static final Ingredients STEAK      = new Ingredients(1, "Steak",      190, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50), false, false);
-    public static final Ingredients HAM        = new Ingredients(2, "Ham",         90, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50), false, false);
-    public static final Ingredients SALAMI     = new Ingredients(3, "Salami",     210, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50), false, false);
-    public static final Ingredients ROAST_BEEF = new Ingredients(4, "Roast Beef", 120, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50), false, false);
-    public static final Ingredients CHICKEN    = new Ingredients(5, "Chicken",    110, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50), false, false);
-    public static final Ingredients BACON      = new Ingredients(6, "Bacon",      130, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50), false, false);
+    public static final Ingredients STEAK      = new Ingredients(1, "Steak",      190, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50));
+    public static final Ingredients HAM        = new Ingredients(2, "Ham",         90, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50));
+    public static final Ingredients SALAMI     = new Ingredients(3, "Salami",     210, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50));
+    public static final Ingredients ROAST_BEEF = new Ingredients(4, "Roast Beef", 120, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50));
+    public static final Ingredients CHICKEN    = new Ingredients(5, "Chicken",    110, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50));
+    public static final Ingredients BACON      = new Ingredients(6, "Bacon",      130, 1.0, BigDecimal.valueOf(1.00), BigDecimal.valueOf(0.50));
 
-    public static final Ingredients AMERICAN  = new Ingredients(1, "American",  140, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30), false, true);
-    public static final Ingredients PROVOLONE = new Ingredients(2, "Provolone", 160, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30), false, true);
-    public static final Ingredients CHEDDAR   = new Ingredients(3, "Cheddar",   180, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30), false, true);
-    public static final Ingredients SWISS     = new Ingredients(4, "Swiss",     160, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30), false, true);
+    public static final Ingredients AMERICAN  = new Ingredients(1, "American",  140, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30));
+    public static final Ingredients PROVOLONE = new Ingredients(2, "Provolone", 160, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30));
+    public static final Ingredients CHEDDAR   = new Ingredients(3, "Cheddar",   180, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30));
+    public static final Ingredients SWISS     = new Ingredients(4, "Swiss",     160, 1.0, BigDecimal.valueOf(0.75), BigDecimal.valueOf(0.30));
 
-    public static final Ingredients LETTUCE   = new Ingredients(1, "Lettuce",    4, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients PEPPERS   = new Ingredients(2, "Peppers",    8, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients ONIONS    = new Ingredients(3, "Onions",     16, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients TOMATOES  = new Ingredients(4, "Tomatoes",   10, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients JALAPENOS = new Ingredients(5, "Jalapeños",   3, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients CUCUMBERS = new Ingredients(6, "Cucumbers",   5, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients PICKLES   = new Ingredients(7, "Pickles",     4, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients GUACAMOLE = new Ingredients(8, "Guacamole",  50, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients MUSHROOMS = new Ingredients(9, "Mushrooms",   5, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
+    public static final Ingredients LETTUCE   = new Ingredients(1, "Lettuce",    4, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients PEPPERS   = new Ingredients(2, "Peppers",    8, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients ONIONS    = new Ingredients(3, "Onions",     16, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients TOMATOES  = new Ingredients(4, "Tomatoes",   10, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients JALAPENOS = new Ingredients(5, "Jalapeños",   3, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients CUCUMBERS = new Ingredients(6, "Cucumbers",   5, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients PICKLES   = new Ingredients(7, "Pickles",     4, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients GUACAMOLE = new Ingredients(8, "Guacamole",  50, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients MUSHROOMS = new Ingredients(9, "Mushrooms",   5, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
 
-    public static final Ingredients MAYO            = new Ingredients(1, "Mayo",            90, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients MUSTARD         = new Ingredients(2, "Mustard",          3, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients KETCHUP         = new Ingredients(3, "Ketchup",         15, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients ITALIAN         = new Ingredients(4, "Italian",         40, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients THOUSAND_ISLAND = new Ingredients(5, "Thousand Island", 60, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
-    public static final Ingredients VINAIGRETTE     = new Ingredients(6, "Vinaigrette",     45, 1.0, BigDecimal.ZERO, BigDecimal.ZERO, false, false);
+    public static final Ingredients MAYO            = new Ingredients(1, "Mayo",            90, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients MUSTARD         = new Ingredients(2, "Mustard",          3, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients KETCHUP         = new Ingredients(3, "Ketchup",         15, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients ITALIAN         = new Ingredients(4, "Italian",         40, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients THOUSAND_ISLAND = new Ingredients(5, "Thousand Island", 60, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
+    public static final Ingredients VINAIGRETTE     = new Ingredients(6, "Vinaigrette",     45, 1.0, BigDecimal.ZERO, BigDecimal.ZERO);
 
     static {
         breads.addAll(Arrays.asList(WHITE_BREAD, WHEAT_BREAD, RYE_BREAD, WRAP));
@@ -58,8 +58,6 @@ public class Ingredients extends Product {
     }
 
     private BigDecimal priceExtra;
-    private boolean containsGluten;
-    private boolean containsDairy;
     private boolean wantsExtra;
 
     public Ingredients() {
@@ -67,22 +65,20 @@ public class Ingredients extends Product {
     }
 
     public Ingredients(int id, String name, int calories, double servingSize, BigDecimal price,
-                       BigDecimal priceExtra, boolean containsGluten, boolean containsDairy) {
-        this(id, name, calories, servingSize, price, priceExtra, containsGluten, containsDairy, false);
+                       BigDecimal priceExtra) {
+        this(id, name, calories, servingSize, price, priceExtra, false);
     }
 
     public Ingredients(int id, String name, int calories, double servingSize, BigDecimal price,
-                       BigDecimal priceExtra, boolean containsGluten, boolean containsDairy, boolean wantsExtra) {
+                       BigDecimal priceExtra, boolean wantsExtra) {
         super(id, name, calories, servingSize, price);
         this.priceExtra     = priceExtra;
-        this.containsGluten = containsGluten;
-        this.containsDairy  = containsDairy;
         this.wantsExtra     = wantsExtra;
     }
 
     public Ingredients(Ingredients other) {
         this(other.getId(), other.getName(), other.getCalories(), other.getServingSize(),
-                other.getPriceTotal(), other.priceExtra, other.containsGluten, other.containsDairy,
+                other.getPriceTotal(), other.priceExtra,
                 other.wantsExtra);
     }
 
@@ -97,12 +93,6 @@ public class Ingredients extends Product {
 
     public BigDecimal getPriceExtra() { return priceExtra; }
     public void setPriceExtra(BigDecimal priceExtra) { this.priceExtra = priceExtra; }
-
-    public boolean isContainsGluten() { return containsGluten; }
-    public void setContainsGluten(boolean containsGluten) { this.containsGluten = containsGluten; }
-
-    public boolean isContainsDairy() { return containsDairy; }
-    public void setContainsDairy(boolean containsDairy) { this.containsDairy = containsDairy; }
 
     public boolean wantsExtra() { return wantsExtra; }
     public void setWantsExtra(boolean wantsExtra) { this.wantsExtra = wantsExtra; }

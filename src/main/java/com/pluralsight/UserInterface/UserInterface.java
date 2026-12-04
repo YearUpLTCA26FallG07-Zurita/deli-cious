@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 
 public class UserInterface {
     public static ArrayList<Ingredients> SandwichBuild = new ArrayList<>();
@@ -125,7 +126,7 @@ public class UserInterface {
             }
 
             switch (command) {
-                case 1 -> System.out.println("hi");
+                case 1 -> processOrderSandwich();
                 case 2 -> processOrderChips();
                 case 3 -> processOrderDrink();
                 case 4 -> {
@@ -136,89 +137,149 @@ public class UserInterface {
                     }
                 }
                 case 5 -> processSignatureMenu();
-                case 0 -> processCancelOrder();
+                case 0 -> {
+                    if (Product.ShoppingCart.isEmpty() || processCancelOrder()) {
+                        return;
+                    }
+                }
             }
         }
     }
 
-    private void processSetBreadSizeTypeRequest() {
-//        //Step 1: Choose Bread Size ]--------------------------------------------------------------------------------------------------------------------
-//        //todo BONUS: add warning asking if user has allergies. Then only show safe ingredients.
-//        TextColors.PAGE_HEADER("Build A New Sandwich");
-//        int breadSize;
-//
-//        while (running) {
-//            TextColors.INSTRUCT("What size of bread would you like?");
-//            TextColors.MENU_LISTING("""
-//                    1) Small   (4")
-//                    2) Medium  (8")
-//                    3) Large   (12")
-//
-//                    0) Cancel order""");
-//
-//            option = inputValidityChecker(0, 3, "Please enter size selections from menu only.");
-//
-//            switch (option) {
-//                case 1, 2, 3 -> {
-//                    breadSize = deli.updateBreadSize(option);
-//                    breadPrice = Ingredients.getPriceForSize(selectedBread, option);
-//                    running = false;   // exit the loop once a size is chosen
-//                }
-//                case 0 -> {
-//                    return;
-//                }
-//            }
-//            Ingredients breadType;
-//            //Adjusts pricing based on selected bread size
-//
-//            inventory.increasePriceBySize(option);
-//            TextColors.INSTRUCT("Select the type of bread you want:");
-//
-//            //loads menu
-//            displayInventory(inventory.getBreads());
-//
-//            breadType = inputValidityChecker(inventory.getBreads(), "Please enter bread selections from menu only.");
-//            SandwichBuild.add(breadType);
-//        }
-//    } //legacy method
-    } //legacy method
+    private void processOrderSandwich() {
+        // Size
+        TextColors.PAGE_HEADER("Build A Sandwich");
+        TextColors.INSTRUCT("Select the size of bread you want:");
+        TextColors.MENU_LISTING("""
+            1) Small    (4\") $5.50
+            2) Medium   (8\") $7.00
+            3) Large   (12\") $8.50""");
 
-    public void processSetMeatToppingsRequest() {//Step 3: Choose Meat Toppings]--------------------------------------------------------------------------------------------------------------------
-//        Ingredients meatOption1;
-//        Ingredients meatOption2;
-//
-//        Label that updates with input and previews sandwich order in header.
-//        String orderPreview;
-//        if (breadType.getId() == 4) {
-//            orderPreview = "%d\" %s".formatted(breadSize, breadType.getName());
-//        } else {
-//            orderPreview = "%d\" %s Sandwich".formatted(breadSize, breadType.getName());
-//        }
-//
-//        while (running) {
-//            TextColors.PAGE_HEADER(orderPreview + ": Select Meat Toppings");
-//            TextColors.INSTRUCT("Select a meat topping:");
-//
-//            //Shows meat menu for first selection
-//            displayInventory(inventory.getMeats());
-//
-//            meatOption1 = inputValidityChecker(inventory.getMeats(), "Please enter meat selections from menu only.");
-//
-//            //Confirms selection and offers to add extra meat topping on sandwich.
-//            TextColors.CONFIRM("You selected %s".formatted(meatOption1.getName()));
-//            TextColors.INSTRUCT("Would you like to add extra %s to your sandwich? (+$%.2f)".formatted(meatOption1.getName(), meatOption1.getPriceExtra()));
-//            TextColors.MENU_LISTING("""
-//                    1) Yes
-//                    2) Add another meat topping
-//                    3) Change meat topping
-//                    4) Go to cheese toppings
-//
-//                    0) Cancel order""");
-//
-//            option = inputValidityChecker(0, 4, "Please enter options from menu only.");
-//
-//        }
-    } //legacy method
+        int breadSize = switch (inputValidityChecker(1, 3, "Please enter size selections from menu only.")) {
+            case 1 -> 4;
+            case 2 -> 8;
+            default -> 12;
+        };
+        int sizeStep = breadSize / 4;   // 4" → 1, 8" → 2, 12" → 3
+
+        String sizeLabel = switch (breadSize) {
+            case 4 -> "4\" ";
+            case 8 -> "8\" ";
+            default -> "12\" ";
+
+        };
+
+        String orderPreview = sizeLabel;
+        // Bread
+        TextColors.PAGE_HEADER(orderPreview + "Bread Size Selected");
+        TextColors.INSTRUCT("Select your bread:");
+        displayIngredients(Ingredients.getBreads(), sizeStep, "0) Cancel Order");
+        Ingredients bread = inputValidityChecker(Ingredients.getBreads(),
+                TextColors.ERROR("Please enter bread selections from menu only."));
+
+        if (bread == null) {
+            return;
+        }
+
+        // Toppings
+        orderPreview = orderPreview + bread.getName();
+        ArrayList<Ingredients> meats = pickToppings(orderPreview + " Sandwich: Select Meat Toppings", Ingredients.getMeats(), sizeStep);
+        boolean extraMeat = !meats.isEmpty() && askYesNo("\nWould you like extra meat?");
+
+        ArrayList<Ingredients> cheeses = pickToppings(orderPreview + " Sandwich: Select Cheese Toppings", Ingredients.getCheeses(), sizeStep);
+        boolean extraCheese = !cheeses.isEmpty() && askYesNo("\nWould you like extra cheese?");
+
+        ArrayList<Ingredients> toppings = pickToppings(orderPreview + " Sandwich: Select Regular Toppings", Ingredients.getRegularToppings(), sizeStep);
+        ArrayList<Ingredients> sauces = pickToppings(orderPreview + " Sandwich: Select Sauces", Ingredients.getSauces(), sizeStep);
+
+        boolean toasted = askYesNo("\nWould you like the sandwich toasted?");
+
+        // Build and add to cart
+        Sandwich sandwich = new Sandwich();
+        sandwich.setBreadSize(breadSize);
+        sandwich.setBread(bread);
+        sandwich.setMeats(meats);
+        sandwich.setCheeses(cheeses);
+        sandwich.setToppings(toppings);
+        sandwich.setSauces(sauces);
+        sandwich.setExtraMeat(extraMeat);
+        sandwich.setExtraCheese(extraCheese);
+        sandwich.setToasted(toasted);
+
+        Product.ShoppingCart.add(sandwich);
+        TextColors.CONFIRM("Sandwich has been added to cart!");
+    }
+
+    private ArrayList<Ingredients> pickToppings(String title, ArrayList<Ingredients> options, int sizeStep) {
+        ArrayList<Ingredients> available = new ArrayList<>(options);
+        ArrayList<Ingredients> picked = new ArrayList<>();
+
+        int[] originalIds = new int[options.size()];
+        for (int i = 0; i < options.size(); i++) {
+            originalIds[i] = options.get(i).getId();
+        }
+
+        while (!available.isEmpty()) {
+            renumber(available);
+
+            TextColors.PAGE_HEADER(title);
+            TextColors.INSTRUCT("""
+                Select one option at a time.
+                To skip topping, enter 0.""");
+
+            if (!picked.isEmpty()) {
+                StringBuilder selected = new StringBuilder("You selected: ");
+                for (int i = 0; i < picked.size(); i++) {
+                    if (i > 0) {
+                        selected.append(", ");
+                    }
+                    selected.append(picked.get(i).getName());
+                }
+                TextColors.CONFIRM(String.valueOf(selected));
+            }
+
+            displayIngredients(available, sizeStep, "0) Done");
+            Ingredients choice = inputValidityChecker(available,
+                    TextColors.ERROR("Please enter selections from menu only."));
+
+            if (choice == null) {
+                break;
+            }
+            picked.add(choice);
+            available.remove(choice);
+        }
+
+        if (available.isEmpty()) {
+            TextColors.CONFIRM("All options selected!");
+        }
+
+        for (int i = 0; i < options.size(); i++) {
+            options.get(i).setId(originalIds[i]);
+        }
+        return picked;
+    }
+
+    private void renumber(ArrayList<Ingredients> list) {
+        for (int i = 0; i < list.size(); i++) {
+            list.get(i).setId(i + 1);
+        }
+    }
+
+    private boolean askYesNo(String question) {
+        TextColors.INSTRUCT(question);
+        TextColors.MENU_LISTING("""
+            1) Yes
+            0) No""");
+
+        int option =  (inputValidityChecker(0, 1, "Please enter 1 or 0."));
+            boolean proceed;
+            if (option == 1) {
+                proceed = true;
+            } else {
+                proceed = false;
+            }
+         return proceed;
+        }
 
     private void processOrderChips() {
         TextColors.PAGE_HEADER("Order A Bag of Chips");
@@ -226,9 +287,7 @@ public class UserInterface {
         while (running) {
 
             TextColors.INSTRUCT("Select a bag of chips to add to order:");
-            displayInventory(Chips.getChipsInventory(), """
-                    99) Remove Chips
-                     0) Return to Main Menu"""); //todo fix 99
+            displayInventory(Chips.getChipsInventory(), "0) Return to Main Menu");
 
             displayCart(Chips.ChipsHolder);
             Chips chipsSelection = inputValidityChecker(Chips.getChipsInventory(), "Please enter chip selections from menu only.");
@@ -255,9 +314,7 @@ public class UserInterface {
 
         while (running) {
             TextColors.INSTRUCT("Select a drink to add to order:");
-            displayInventory(Drink.getDrinksInventory(), """
-                    99) Remove a drink from cart
-                     0) Return to Main Menu"""); //todo fix 99
+            displayInventory(Drink.getDrinksInventory(), "0) Return to Main Menu");
 
             displayCart(Drink.DrinksHolder);
             Drink drinkSelection = inputValidityChecker(Drink.getDrinksInventory(), "Please enter drink selections from menu only.");
@@ -337,7 +394,14 @@ public class UserInterface {
 
             switch (option) {
                 case 1 -> {
-                    printer.completePurchase();
+                    printer.saveReceipt(Product.ShoppingCart);
+                    TextColors.CONFIRM("""
+                            Purchase Completed!
+                            Thank you for your purchase!""");
+                    for (Product item : Product.ShoppingCart){
+                        item.setCartQuantity(0);
+                    }
+                    Product.ShoppingCart.clear();
                     return true;
                 }
                 case 2 -> {
@@ -422,6 +486,17 @@ public class UserInterface {
         }
         TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n" + exitMessage);
     }
+    private void displayIngredients(ArrayList<Ingredients> list, int sizeStep, String exitMessage) {
+        for (Ingredients item : list) {
+            BigDecimal price = Ingredients.getPriceForSize(item, sizeStep);
+            String line = "%2d) %-44s(%3d cal.)%12s".formatted(
+                    item.getId(), item.getName(), item.getCalories(), "$" + String.format("%.2f", price));
+
+            TextColors.MENU_LISTING((Object) line);
+        }
+        TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n" + exitMessage);
+    }
+
     public <T extends Product> void displayCart(ArrayList<T> cart) {
         if (cart.isEmpty()) {
             return;
@@ -430,16 +505,49 @@ public class UserInterface {
         System.out.println(TextColors.BOLD_UNDERLINE + "~ Shopping Cart ~" + TextColors.RESET);
 
         // Sandwiches
+        // Sandwiches
         int counter = 1;
         boolean labelPrinted = false;
         for (T item : cart) {
-            if (item instanceof Sandwich) {
+            if (item instanceof Sandwich sandwich) {
                 if (!labelPrinted) {
                     System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Sandwiches:" + TextColors.RESET);
                     labelPrinted = true;
                 }
-                String price = "$" + String.format("%.2f", item.getPriceTotal());
-                System.out.printf("%2d) %-40s x %-2d| %6s%n", counter, item.getName(), 1, price);
+
+                int step = sandwich.getBreadSize() / 4;
+                String name = sandwich.getBreadSize() + "\" " + sandwich.getBread().getName() + " Sandwich";
+                System.out.printf("%2d) %-40s x %-2d| %6s%n", counter, name, 1,
+                        "$" + String.format("%.2f", sandwich.getPriceTotal()));
+
+                ArrayList<Ingredients> parts = new ArrayList<>();
+                parts.add(sandwich.getBread());
+                parts.addAll(sandwich.getMeats());
+                parts.addAll(sandwich.getCheeses());
+                parts.addAll(sandwich.getToppings());
+                parts.addAll(sandwich.getSauces());
+
+                for (Ingredients part : parts) {
+                    BigDecimal partPrice = Ingredients.getPriceForSize(part, step);
+                    if (partPrice.compareTo(BigDecimal.ZERO) == 0) {
+                        System.out.println(" - " + part.getName());
+                    } else {
+                        System.out.printf(" - %-46s| %6s%n", part.getName(), "$" + String.format("%.2f", partPrice));
+                    }
+                }
+                if (sandwich.isExtraMeat()) {
+                    Ingredients meat = sandwich.getMeats().get(0);
+                    System.out.printf(" - %-46s| %6s%n", "EXTRA " + meat.getName(),
+                            "$" + String.format("%.2f", meat.getPriceExtra().multiply(BigDecimal.valueOf(step))));
+                }
+                if (sandwich.isExtraCheese()) {
+                    Ingredients cheese = sandwich.getCheeses().get(0);
+                    System.out.printf(" - %-46s| %6s%n", "EXTRA " + cheese.getName(),
+                            "$" + String.format("%.2f", cheese.getPriceExtra().multiply(BigDecimal.valueOf(step))));
+                }
+                if (sandwich.isToasted()) {
+                    System.out.println(" - Toasted");
+                }
                 counter++;
             }
         }

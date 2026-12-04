@@ -19,20 +19,28 @@ public class ReceiptPrinter {
         String fileName = "receipts/" + LocalDateTime.now().format(FMT) + ".txt";
 
         try (BufferedWriter receipt = new BufferedWriter(new FileWriter(fileName))) {
-            BigDecimal total = BigDecimal.ZERO;
+            BigDecimal subtotal = BigDecimal.ZERO;
 
             for (Product item : cart) {
                 if (item instanceof Sandwich sandwich) {
-                    receipt.write(describe(sandwich) + "  $" + sandwich.getPriceTotal());
+                    receipt.write(describe(sandwich) + "  $%.2f".formatted(sandwich.getPriceTotal()));
+                    subtotal = subtotal.add(sandwich.getPriceTotal());
                 } else {
                     receipt.write(item.toString());
+                    subtotal = subtotal.add(item.getPriceTotal().multiply(BigDecimal.valueOf(item.getCartQuantity())));
                 }
                 receipt.newLine();
-                total = total.add(item.getPriceTotal());
             }
 
+            BigDecimal tax = subtotal.multiply(new BigDecimal("0.07"));
+            BigDecimal total = subtotal.add(tax);
+
             receipt.newLine();
-            receipt.write("TOTAL: $%.2f".formatted(total));
+            receipt.write("SUBTOTAL: $%.2f".formatted(subtotal));
+            receipt.newLine();
+            receipt.write("TAX:      $%.2f".formatted(tax));
+            receipt.newLine();
+            receipt.write("TOTAL:    $%.2f".formatted(total));
             receipt.newLine();
 
         } catch (IOException e) {
@@ -42,25 +50,26 @@ public class ReceiptPrinter {
 
     // Lists only the slots that are filled in
     private static String describe(Sandwich s) {
-        StringBuilder sb = new StringBuilder(s.getBreadSize() + "\" " + s.getBreadType().getName());
+        StringBuilder sb = new StringBuilder(s.getBreadSize() + "\" " + s.getBread().getName());
 
-        Ingredients[] parts = {
-                s.getToppingMeat1(), s.getToppingMeat2(),
-                s.getToppingCheese1(), s.getToppingCheese2(),
-                s.getToppingRegular1(), s.getToppingRegular2(), s.getToppingRegular3(),
-                s.getSauce1(), s.getSauce2()
-        };
+        ArrayList<Ingredients> parts = new ArrayList<>();
+        parts.addAll(s.getMeats());
+        parts.addAll(s.getCheeses());
+        parts.addAll(s.getToppings());
+        parts.addAll(s.getSauces());
+
         for (Ingredients part : parts) {
-            if (part != null) {
-                sb.append(", ").append(part.getName());
-            }
+            sb.append(", ").append(part.getName());
+        }
+        if (s.isExtraMeat()) {
+            sb.append(", Extra Meat");
+        }
+        if (s.isExtraCheese()) {
+            sb.append(", Extra Cheese");
         }
         if (s.isToasted()) {
             sb.append(", Toasted");
         }
         return sb.toString();
-    }
-    public void completePurchase() {
-
     }
 }
