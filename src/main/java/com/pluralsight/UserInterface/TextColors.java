@@ -13,6 +13,8 @@ public class TextColors {
     public static String UNDERLINE = "\u001B[4m";
     public static String BOLD_ITALIC = "\u001B[1m\u001B[3m";
     public static String BOLD_ITALIC_OFF = "\u001B[22m\u001B[23m";
+    public static String BOLD_UNDERLINE     = "\u001B[1m\u001B[4m";
+    public static String BOLD_UNDERLINE_OFF = "\u001B[22m\u001B[24m";
 
     public static String errorRed = "\u001B[38;2;186;32;58m";
     public static String warningOrange = "\u001B[38;2;205;119;62m";

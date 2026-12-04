@@ -21,12 +21,12 @@ public class UserInterface {
     private final Chips chips = new Chips();
     private final Sandwich deli = new Sandwich();
     private final Drink drink = new Drink();
+    private final ReceiptPrinter printer = new ReceiptPrinter();
 
     public UserInterface() {
     }
 
     private void init() {
-        processCancelOrder();
         testOrder();
         //todo filewriter and bonus filereader go here
 
@@ -52,8 +52,19 @@ public class UserInterface {
                 Ingredients.ITALIAN,
                 false);
 
+        Chips.KETTLE_JALAPENO.setCartQuantity(1);
+        Chips.LATE_JULY_NACHO_CHIPOTLE.setCartQuantity(1);
+        Drink.SPRITE.setCartQuantity(1);
+        Drink.FANTA_ORANGE.setCartQuantity(1);
+
         Product.ShoppingCart.add(test);
-        TextColors.CONFIRM("Sandwich added.");
+        Product.ShoppingCart.add(test);
+        Product.ShoppingCart.add(Chips.KETTLE_JALAPENO);
+        Product.ShoppingCart.add(Chips.LATE_JULY_NACHO_CHIPOTLE);
+        Product.ShoppingCart.add(Drink.SPRITE);
+        Product.ShoppingCart.add(Drink.FANTA_ORANGE);
+
+        TextColors.CONFIRM("Order built.");
     }
 
     public void display() {
@@ -61,7 +72,7 @@ public class UserInterface {
         init();
 
         while (running) {
-            TextColors.BORDER();
+            TextColors.PAGE_HEADER("Main Menu");
             TextColors.INSTRUCT("Select an option to get started!");
             TextColors.MENU_LISTING("""
                 1) Place New Order
@@ -94,17 +105,17 @@ public class UserInterface {
 
             int maxOption = 4;
             if (Product.ShoppingCart.isEmpty()) {
-                TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
+                TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.commandYellow +
                         "4) View Signature Menu");
             } else {
                 maxOption = 5;
                 TextColors.MENU_LISTING(
-                        TextColors.BOLD + TextColors.UNDERLINE + TextColors.headerYellow +
+                        TextColors.BOLD_UNDERLINE + TextColors.headerYellow +
                                 "4) Go to Checkout\n" + TextColors.RESET +
-                                TextColors.BOLD + TextColors.UNDERLINE + TextColors.commandYellow +
+                                TextColors.BOLD_UNDERLINE + TextColors.commandYellow +
                                 "5) View Signature Menu");
             }
-            TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + TextColors.errorRed +
+            TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
                     "0) Cancel Order");
 
             int command = TextColors.ENTER_YOUR_COMMAND();
@@ -120,8 +131,8 @@ public class UserInterface {
                 case 4 -> {
                     if (Product.ShoppingCart.isEmpty()) {
                         processSignatureMenu();
-                    } else {
-                        processCheckOut();
+                    } else if (processCheckOut()){
+                        return;
                     }
                 }
                 case 5 -> processSignatureMenu();
@@ -245,7 +256,7 @@ public class UserInterface {
         while (running) {
             TextColors.INSTRUCT("Select a drink to add to order:");
             displayInventory(Drink.getDrinksInventory(), """
-                    99) Remove Drinks
+                    99) Remove a drink from cart
                      0) Return to Main Menu"""); //todo fix 99
 
             displayCart(Drink.DrinksHolder);
@@ -290,23 +301,81 @@ public class UserInterface {
 
     }
 
-    private void processCheckOut() {
-        TextColors.PAGE_HEADER("Checkout: Order Preview");
-        TextColors.INSTRUCT("Review your current order:");
-        displayCart(Product.ShoppingCart);
+    private boolean processCheckOut() {
+        while (true) {
+            TextColors.PAGE_HEADER("Checkout: Order Preview");
+            TextColors.INSTRUCT("Review your current order:");
+            displayCart(Product.ShoppingCart);
 
-        TextColors.INSTRUCT("What would you like to do now?");
-        TextColors.MENU_LISTING("""
+            BigDecimal subtotal = BigDecimal.ZERO;
+            for (Product item : Product.ShoppingCart) {
+                if (item instanceof Sandwich) {
+                    subtotal = subtotal.add(item.getPriceTotal());
+                } else {
+                    subtotal = subtotal.add(item.getPriceTotal().multiply(BigDecimal.valueOf(item.getCartQuantity())));
+                }
+            }
+
+            BigDecimal tax_rate = new BigDecimal("0.07");
+
+            BigDecimal tax   = subtotal.multiply(tax_rate);
+            BigDecimal total = subtotal.add(tax);
+
+            System.out.println("-".repeat(57));
+            System.out.printf("%sSubtotal:%s $%-39.2f%n", TextColors.BOLD, TextColors.RESET, subtotal);
+            System.out.printf("%sTax:%s      $%-39.2f%n", TextColors.BOLD, TextColors.RESET, tax);
+            System.out.printf("%sTotal:%s    $%-39.2f%n%n", TextColors.BOLD_UNDERLINE, TextColors.BOLD_UNDERLINE_OFF, total);
+
+            TextColors.INSTRUCT("What would you like to do now?");
+            TextColors.MENU_LISTING("""
                 1) Proceed to payment
-                2) Continue Adding
+                2) Continue shopping
                 
-                0) Cancel Order""");
+                0) Cancel order""");
+
+            int option = inputValidityChecker(0, 2, "Please enter selections from menu only.");
+
+            switch (option) {
+                case 1 -> {
+                    printer.completePurchase();
+                    return true;
+                }
+                case 2 -> {
+                    return false;
+                }
+                case 0 -> {
+                    if (processCancelOrder()) {
+                        return true;
+                    }
+                }
+            }
+        }
     }
 
-    private void processCancelOrder() {
+    private boolean processCancelOrder() {
         TextColors.WARN("""
-                Are you sure you want to cancel?
-                This action cannot be undone.""");
+            Are you sure you want to cancel?
+            This action cannot be undone.""");
+
+        TextColors.MENU_LISTING("""
+            1) Yes, cancel order.
+            
+            0) No, return to order review.""");
+
+        int confirm = inputValidityChecker(0, 1, "Please enter selections from menu only.");
+
+        if (confirm == 1) {
+            for (Product item : Product.ShoppingCart) {
+                item.setCartQuantity(0);
+            }
+            Product.ShoppingCart.clear();
+            TextColors.CONFIRM("""
+                Order cancelled.
+                Returning to Main Menu...""");
+
+            return true;
+        }
+        return false;
     }
 
     private void processReceiptLookup() {
@@ -351,14 +420,14 @@ public class UserInterface {
         for (T item : list) {
             TextColors.MENU_LISTING(item);
         }
-        TextColors.MENU_LISTING(TextColors.BOLD + TextColors.UNDERLINE + "\n" + exitMessage);
+        TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n" + exitMessage);
     }
     public <T extends Product> void displayCart(ArrayList<T> cart) {
         if (cart.isEmpty()) {
             return;
         }
 
-        System.out.println(TextColors.BOLD + TextColors.UNDERLINE + "~ Shopping Cart ~" + TextColors.RESET);
+        System.out.println(TextColors.BOLD_UNDERLINE + "~ Shopping Cart ~" + TextColors.RESET);
 
         // Sandwiches
         int counter = 1;
@@ -369,7 +438,8 @@ public class UserInterface {
                     System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Sandwiches:" + TextColors.RESET);
                     labelPrinted = true;
                 }
-                System.out.printf("%2d) %-41s %n", counter, item.getName());
+                String price = "$" + String.format("%.2f", item.getPriceTotal());
+                System.out.printf("%2d) %-40s x %-2d| %6s%n", counter, item.getName(), 1, price);
                 counter++;
             }
         }
@@ -386,7 +456,8 @@ public class UserInterface {
                     System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Chips:" + TextColors.RESET);
                     labelPrinted = true;
                 }
-                System.out.printf("%2d) %-48s x %d%n", counter, item.getName(), item.getCartQuantity());
+                String price = "$" + String.format("%.2f", item.getPriceTotal());
+                System.out.printf("%2d) %-40s x %-2d| %6s%n", counter, item.getName(), item.getCartQuantity(), price);
                 counter++;
             }
         }
@@ -403,7 +474,9 @@ public class UserInterface {
                     System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Drinks:" + TextColors.RESET);
                     labelPrinted = true;
                 }
-                System.out.printf("%2d) %s %-41s x %d%n", counter, ((Drink) item).getContainerSize(), item.getName(), item.getCartQuantity());
+                String label = ((Drink) item).getContainerSize() + " " + item.getName();
+                String price = "$" + String.format("%.2f", item.getPriceTotal());
+                System.out.printf("%2d) %-40s x %-2d| %6s%n", counter, label, item.getCartQuantity(), price);
                 counter++;
             }
         }
