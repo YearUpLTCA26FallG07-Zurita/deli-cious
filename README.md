@@ -39,10 +39,10 @@ A command-line point-of-sale app for a sandwich shop, written in Java. Customers
 ## How to Use
 
 ### Main Menu
-![img.png](C:\Users\zurit\pluralsight\capstones\deli-cious-bodega\readme_screenshots\1.png)
+![img.png](C:\Users\zurit\pluralsight\capstones\deli-cious-bodega\src\readme_screenshots\1.png)
 
 ### Place New Order
-![img.png](C:\Users\zurit\pluralsight\capstones\deli-cious-bodega\readme_screenshots\2.png)
+![img.png](C:\Users\zurit\pluralsight\capstones\deli-cious-bodega\src\readme_screenshots\2.png)
 
 ### Building a Sandwich
 1. Pick a size: Small (4"), Medium (8") or Large (12").
@@ -172,4 +172,4 @@ TOTAL:    $20.33
 ---
 
 ## Signature Sandwiches
-![img](C:\Users\zurit\pluralsight\capstones\deli-cious-bodega\readme_screenshots\3.png)
+![img](C:\Users\zurit\pluralsight\capstones\deli-cious-bodega\src\readme_screenshots\3.png)
