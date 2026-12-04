@@ -352,7 +352,7 @@ public class UserInterface {
      * ZEKKE BONUS: Favorite menu holds saved orders if requested at checkout to be reordered again in the future.
      */
     private void processFavoritesMenu() {
-        ArrayList<Sandwich> favorites = new ArrayList<>();
+        ArrayList<Sandwich> favorites = ReceiptPrinter.loadFavorites();
         Console.PAGE_HEADER("Favorites Menu");
 
         if (favorites.isEmpty()) {
@@ -367,8 +367,14 @@ public class UserInterface {
             if (i > 0) {
                 menu += "\n";
             }
+
+            String sandwichLabel = " Sandwich";
+            if (fav.getBread().getName().equals("Wrap")) {
+                sandwichLabel = "";
+            }
+
             menu += "%2d) %-40s $%.2f".formatted(i + 1,
-                    fav.getBreadSize() + "\" " + fav.getBread().getName() + " Sandwich", fav.getPriceTotal());
+                    fav.getBreadSize() + "\" " + fav.getBread().getName() + sandwichLabel, fav.getPriceTotal());
 
             String details = "";
             for (ArrayList<Ingredients> group : List.of(fav.getMeats(), fav.getCheeses(), fav.getToppings(), fav.getSauces())) {
@@ -467,8 +473,13 @@ public class UserInterface {
                             }
                         }
 
+                        String sandwichLabel = " Sandwich";
+                        if (sandwich.getBread().getName().equals("Wrap")) {
+                            sandwichLabel = "";
+                        }
+
                         if (!alreadyFavorite && askYesNo("Save your " + sandwich.getBreadSize() + "\" "
-                                + sandwich.getBread().getName() + " Sandwich to favorites?")) {
+                                + sandwich.getBread().getName() + sandwichLabel + " to favorites?")) {
                             ReceiptPrinter.saveFavorites(sandwich, favorites);
                         }
                     }
@@ -630,7 +641,13 @@ public class UserInterface {
                 }
 
                 int step = sandwich.getBreadSize() / 4;
-                String name = sandwich.getBreadSize() + "\" " + sandwich.getBread().getName() + " Sandwich";
+
+                String sandwichLabel = " Sandwich";
+                if (sandwich.getBread().getName().equals("Wrap")) {
+                    sandwichLabel = "";
+                }
+
+                String name = sandwich.getBreadSize() + "\" " + sandwich.getBread().getName() + sandwichLabel;
                 System.out.printf("%2d) %-40s x %-2d| %6s%n", counter, name, 1,
                         "$" + String.format("%.2f", sandwich.getPriceTotal()));
 

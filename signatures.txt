@@ -1,0 +1,4 @@
+American Boy|8|White Bread|Ham,Bacon|American|Lettuce,Peppers,Tomatoes,Pickles|Mayo|true|true|false
+The Meat Mountain|12|Wheat Bread|Steak,Ham,Salami,Roast Beef,Chicken,Bacon||Guacamole|Ketchup|true|false|false
+The Cheese++|8|White Bread|Chicken,Bacon|American,Provolone,Cheddar,Swiss|Pickles|Mayo|false|false|false
+El Isaelito|12|Wrap|Ham,Salami|Swiss|Guacamole,Lettuce,Tomatoes|Mayo,Ketchup|true|false|false

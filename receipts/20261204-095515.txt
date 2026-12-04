@@ -1,0 +1,39 @@
+~ Receipt ~
+12/04/2026 09:55 AM
+
+Sandwiches:
+ 1) 8" White Bread Sandwich                  x 1 | $14.10
+ - White Bread                                   |  $7.00
+ - Ham                                           |  $2.00
+ - Bacon                                         |  $2.00
+ - American                                      |  $1.50
+ - Lettuce
+ - Peppers
+ - Tomatoes
+ - Pickles
+ - Mayo
+ - EXTRA Ham                                     |  $1.00
+ - EXTRA American                                |  $0.60
+ 2) 12" Wrap                                 x 1 | $18.25
+ - Wrap                                          |  $8.50
+ - Ham                                           |  $3.00
+ - Salami                                        |  $3.00
+ - Swiss                                         |  $2.25
+ - Guacamole
+ - Lettuce
+ - Tomatoes
+ - Mayo
+ - Ketchup
+ - EXTRA Ham                                     |  $1.50
+
+Chips:
+ 1) Lay's Classic                            x 2 |  $1.50
+ 2) Kettle Brand Salt & Vinegar              x 1 |  $1.50
+
+Drinks:
+ 1) Small Diet Coke                          x 1 |  $2.00
+
+---------------------------------------------------------
+Subtotal: $38.85
+Tax:      $2.72
+Total:    $41.57

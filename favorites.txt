@@ -1,0 +1,3 @@
+8|White Bread|Ham,Bacon|American|Lettuce,Peppers,Tomatoes,Pickles|Mayo|true|true|false|14.10
+12|Wheat Bread|Steak,Ham,Salami,Roast Beef,Chicken,Bacon||Guacamole|Ketchup|true|false|false|28.00
+12|Wrap|Ham,Salami|Swiss|Guacamole,Lettuce,Tomatoes|Mayo,Ketchup|true|false|false|18.25

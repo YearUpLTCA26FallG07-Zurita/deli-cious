@@ -18,44 +18,121 @@ public class ReceiptPrinter {
 
     public static void saveReceipt(ArrayList<Product> cart) {
         String fileName = "receipts/" + LocalDateTime.now().format(format) + ".txt";
+        StringBuilder out = new StringBuilder();
+        BigDecimal subtotal = BigDecimal.ZERO;
+
+        out.append("~ Receipt ~\n");
+        out.append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm a"))).append("\n\n");
+
+        // Sandwiches
+        int counter = 1;
+        boolean labelPrinted = false;
+        for (Product item : cart) {
+            if (item instanceof Sandwich sandwich) {
+                if (!labelPrinted) {
+                    out.append("Sandwiches:\n");
+                    labelPrinted = true;
+                }
+
+                int step = sandwich.getBreadSize() / 4;
+                String sandwichLabel = " Sandwich";
+                if (sandwich.getBread().getName().equals("Wrap")) {
+                    sandwichLabel = "";
+                }
+                String name = sandwich.getBreadSize() + "\" " + sandwich.getBread().getName() + sandwichLabel;
+                out.append("%2d) %-40s x %-2d| %6s%n".formatted(counter, name, 1,
+                        "$" + String.format("%.2f", sandwich.getPriceTotal())));
+
+                ArrayList<Ingredients> parts = new ArrayList<>();
+                parts.add(sandwich.getBread());
+                parts.addAll(sandwich.getMeats());
+                parts.addAll(sandwich.getCheeses());
+                parts.addAll(sandwich.getToppings());
+                parts.addAll(sandwich.getSauces());
+
+                for (Ingredients part : parts) {
+                    BigDecimal partPrice = Ingredients.getPriceForSize(part, step);
+                    if (partPrice.compareTo(BigDecimal.ZERO) == 0) {
+                        out.append(" - ").append(part.getName()).append("\n");
+                    } else {
+                        out.append(" - %-46s| %6s%n".formatted(part.getName(),
+                                "$" + String.format("%.2f", partPrice)));
+                    }
+                }
+                if (sandwich.isExtraMeat()) {
+                    Ingredients meat = sandwich.getMeats().get(0);
+                    out.append(" - %-46s| %6s%n".formatted("EXTRA " + meat.getName(),
+                            "$" + String.format("%.2f", meat.getPriceExtra().multiply(BigDecimal.valueOf(step)))));
+                }
+                if (sandwich.isExtraCheese()) {
+                    Ingredients cheese = sandwich.getCheeses().get(0);
+                    out.append(" - %-46s| %6s%n".formatted("EXTRA " + cheese.getName(),
+                            "$" + String.format("%.2f", cheese.getPriceExtra().multiply(BigDecimal.valueOf(step)))));
+                }
+                if (sandwich.isToasted()) {
+                    out.append(" - Toasted\n");
+                }
+
+                subtotal = subtotal.add(sandwich.getPriceTotal());
+                counter++;
+            }
+        }
+        if (labelPrinted) {
+            out.append("\n");
+        }
+
+        // Chips
+        counter = 1;
+        labelPrinted = false;
+        for (Product item : cart) {
+            if (item instanceof Chips) {
+                if (!labelPrinted) {
+                    out.append("Chips:\n");
+                    labelPrinted = true;
+                }
+                String price = "$" + String.format("%.2f", item.getPriceTotal());
+                out.append("%2d) %-40s x %-2d| %6s%n".formatted(counter, item.getName(), item.getCartQuantity(), price));
+                subtotal = subtotal.add(item.getPriceTotal().multiply(BigDecimal.valueOf(item.getCartQuantity())));
+                counter++;
+            }
+        }
+        if (labelPrinted) {
+            out.append("\n");
+        }
+
+        // Drinks
+        counter = 1;
+        labelPrinted = false;
+        for (Product item : cart) {
+            if (item instanceof Drink drink) {
+                if (!labelPrinted) {
+                    out.append("Drinks:\n");
+                    labelPrinted = true;
+                }
+                String label = drink.getContainerSize() + " " + drink.getName();
+                String price = "$" + String.format("%.2f", drink.getPriceTotal());
+                out.append("%2d) %-40s x %-2d| %6s%n".formatted(counter, label, drink.getCartQuantity(), price));
+                subtotal = subtotal.add(drink.getPriceTotal().multiply(BigDecimal.valueOf(drink.getCartQuantity())));
+                counter++;
+            }
+        }
+        if (labelPrinted) {
+            out.append("\n");
+        }
+
+        // Totals
+        BigDecimal tax = subtotal.multiply(new BigDecimal("0.07"));
+        BigDecimal total = subtotal.add(tax);
+
+        out.append("-".repeat(57)).append("\n");
+        out.append("Subtotal: $%.2f%n".formatted(subtotal));
+        out.append("Tax:      $%.2f%n".formatted(tax));
+        out.append("Total:    $%.2f%n".formatted(total));
 
         try (BufferedWriter receipt = new BufferedWriter(new FileWriter(fileName))) {
-            BigDecimal subtotal = BigDecimal.ZERO;
-
-            for (Product item : cart) {
-                if (item instanceof Sandwich sandwich) {
-                    receipt.write(describe(sandwich) + "  $%.2f".formatted(sandwich.getPriceTotal()));
-                    subtotal = subtotal.add(sandwich.getPriceTotal());
-                } else {
-                    BigDecimal lineTotal = item.getPriceTotal().multiply(BigDecimal.valueOf(item.getCartQuantity()));
-
-                    if (item instanceof Drink drink) {
-                        receipt.write("%dx %s %s  $%.2f".formatted(drink.getCartQuantity(),
-                                drink.getContainerSize(), drink.getName(), lineTotal));
-                    } else if (item instanceof Chips chips) {
-                        receipt.write("%dx %s  $%.2f".formatted(chips.getCartQuantity(),
-                                chips.getName(), lineTotal));
-                    } else {
-                        receipt.write(item.toString() + "  $%.2f".formatted(lineTotal));
-                    }
-                    subtotal = subtotal.add(lineTotal);
-                }
-                receipt.newLine();
-            }
-
-            BigDecimal tax = subtotal.multiply(new BigDecimal("0.07"));
-            BigDecimal total = subtotal.add(tax);
-
-            receipt.newLine();
-            receipt.write("SUBTOTAL: $%.2f".formatted(subtotal));
-            receipt.newLine();
-            receipt.write("TAX:      $%.2f".formatted(tax));
-            receipt.newLine();
-            receipt.write("TOTAL:    $%.2f".formatted(total));
-            receipt.newLine();
-
+            receipt.write(out.toString());
         } catch (IOException e) {
-            System.out.println("There was an error writing file.");
+            System.out.println(Console.ERROR("There was an error writing file."));
         }
     }
 
