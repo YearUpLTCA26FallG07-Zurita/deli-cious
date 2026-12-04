@@ -44,8 +44,6 @@ public abstract class Product {
     public int getCartQuantity() {return cartQuantity;}
     public void setCartQuantity(int cartQuantity) {this.cartQuantity = cartQuantity;}
 
-    public ArrayList<Product> getShoppingCart() {return ShoppingCart;}
-
     public abstract Product pickProduct(Product item);
 
     @Override

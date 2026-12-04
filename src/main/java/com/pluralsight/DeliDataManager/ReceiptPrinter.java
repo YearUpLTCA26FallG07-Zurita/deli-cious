@@ -4,7 +4,7 @@ import com.pluralsight.StoreProduct.Chips;
 import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Product;
 import com.pluralsight.StoreProduct.Sandwich;
-import com.pluralsight.UserInterface.TextColors;
+import com.pluralsight.UserInterface.Console;
 import java.io.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -27,8 +27,18 @@ public class ReceiptPrinter {
                     receipt.write(describe(sandwich) + "  $%.2f".formatted(sandwich.getPriceTotal()));
                     subtotal = subtotal.add(sandwich.getPriceTotal());
                 } else {
-                    receipt.write(item.toString());
-                    subtotal = subtotal.add(item.getPriceTotal().multiply(BigDecimal.valueOf(item.getCartQuantity())));
+                    BigDecimal lineTotal = item.getPriceTotal().multiply(BigDecimal.valueOf(item.getCartQuantity()));
+
+                    if (item instanceof Drink drink) {
+                        receipt.write("%dx %s %s  $%.2f".formatted(drink.getCartQuantity(),
+                                drink.getContainerSize(), drink.getName(), lineTotal));
+                    } else if (item instanceof Chips chips) {
+                        receipt.write("%dx %s  $%.2f".formatted(chips.getCartQuantity(),
+                                chips.getName(), lineTotal));
+                    } else {
+                        receipt.write(item.toString() + "  $%.2f".formatted(lineTotal));
+                    }
+                    subtotal = subtotal.add(lineTotal);
                 }
                 receipt.newLine();
             }
@@ -49,146 +59,58 @@ public class ReceiptPrinter {
         }
     }
 
-    private static String describe(Sandwich s) {
-        StringBuilder sb = new StringBuilder(s.getBreadSize() + "\" " + s.getBread().getName());
+    private static String describe(Sandwich sandwich) {
+        StringBuilder sb = new StringBuilder(sandwich.getBreadSize() + "\" " + sandwich.getBread().getName());
 
         ArrayList<Ingredients> parts = new ArrayList<>();
-        parts.addAll(s.getMeats());
-        parts.addAll(s.getCheeses());
-        parts.addAll(s.getToppings());
-        parts.addAll(s.getSauces());
+        parts.addAll(sandwich.getMeats());
+        parts.addAll(sandwich.getCheeses());
+        parts.addAll(sandwich.getToppings());
+        parts.addAll(sandwich.getSauces());
 
         for (Ingredients part : parts) {
             sb.append(", ").append(part.getName());
         }
-        if (s.isExtraMeat()) {
+        if (sandwich.isExtraMeat()) {
             sb.append(", Extra Meat");
         }
-        if (s.isExtraCheese()) {
+        if (sandwich.isExtraCheese()) {
             sb.append(", Extra Cheese");
         }
-        if (s.isToasted()) {
+        if (sandwich.isToasted()) {
             sb.append(", Toasted");
         }
         return sb.toString();
     }
 
-    public static void receiptLookup(String fileName) {
-        try (BufferedReader reader = new BufferedReader(new FileReader("receipts/" + fileName))) {
+    public static void saveFavorites(Sandwich sandwich, ArrayList<Sandwich> favorites) {
+        StringBuilder line = new StringBuilder();
+        line.append(sandwich.getBreadSize()).append("|")
+                .append(sandwich.getBread().getName()).append("|");
 
-            for (Product item : Product.ShoppingCart) {
-                item.setCartQuantity(0);
+        for (ArrayList<Ingredients> group : List.of(sandwich.getMeats(), sandwich.getCheeses(),
+                sandwich.getToppings(), sandwich.getSauces())) {
+            StringBuilder names = new StringBuilder();
+            for (Ingredients ingredient : group) {
+                if (!names.isEmpty()) {
+                    names.append(",");
+                }
+                names.append(ingredient.getName());
             }
-            Product.ShoppingCart.clear();
+            line.append(names).append("|");
+        }
 
-            String section = "";
-            Sandwich current = null;
-            String line;
+        line.append(sandwich.isExtraMeat()).append("|")
+                .append(sandwich.isExtraCheese()).append("|")
+                .append(sandwich.isToasted()).append("|")
+                .append("%.2f".formatted(sandwich.getPriceTotal()));
 
-            while ((line = reader.readLine()) != null) {
-                String trimmed = line.trim();
-
-                if (trimmed.startsWith("--")) {
-                    break;
-                }
-                if (trimmed.equals("Sandwiches:") || trimmed.equals("Chips:") || trimmed.equals("Drinks:")) {
-                    section = trimmed;
-                    continue;
-                }
-
-
-                if (trimmed.matches("\\d+\\).*")) {
-                    String name = trimmed.substring(trimmed.indexOf(") ") + 2, trimmed.lastIndexOf(" x ")).trim();
-                    int quantity = Integer.parseInt(
-                            trimmed.substring(trimmed.lastIndexOf(" x ") + 3, trimmed.indexOf("|")).trim());
-
-                    switch (section) {
-                        case "Sandwiches:" -> {
-                            if (name.contains(": ")) {
-                                name = name.substring(name.indexOf(": ") + 2);
-                            }
-                            current = new Sandwich();
-                            current.setBreadSize(Integer.parseInt(name.substring(0, name.indexOf('"'))));
-                            Product.ShoppingCart.add(current);
-                        }
-                        case "Chips:" -> {
-                            for (Chips chip : Chips.getChipsInventory()) {
-                                if (chip.getName().equals(name)) {
-                                    chip.setCartQuantity(quantity);
-                                    Product.ShoppingCart.add(chip);
-                                }
-                            }
-                        }
-                        case "Drinks:" -> {
-                            String size = name.substring(0, name.indexOf(' '));
-                            String drinkName = name.substring(name.indexOf(' ') + 1);
-                            for (Drink drink : Drink.getDrinksInventory()) {
-                                if (drink.getName().equals(drinkName)) {
-                                    drink.getPriceForSize(drink, switch (size) {
-                                        case "Small" -> 1;
-                                        case "Medium" -> 2;
-                                        default -> 3;
-                                    });
-                                    drink.setCartQuantity(quantity);
-                                    Product.ShoppingCart.add(drink);
-                                }
-                            }
-                        }
-                    }
-
-
-                } else if (trimmed.startsWith("- ") && current != null) {
-                    String part = trimmed.substring(2);
-                    if (part.contains("|")) {
-                        part = part.substring(0, part.indexOf("|"));
-                    }
-                    part = part.trim();
-
-                    if (part.equals("Toasted")) {
-                        current.setToasted(true);
-                        continue;
-                    }
-                    boolean extra = part.startsWith("EXTRA ");
-                    if (extra) {
-                        part = part.substring(6);
-                    }
-
-                    if (current.getBread() == null) {
-                        for (Ingredients bread : Ingredients.getBreads()) {
-                            if (bread.getName().equals(part)) {
-                                current.setBread(bread);
-                            }
-                        }
-                        continue;
-                    }
-                    for (Ingredients meat : Ingredients.getMeats()) {
-                        if (meat.getName().equals(part)) {
-                            if (extra) current.setExtraMeat(true);
-                            else current.getMeats().add(meat);
-                        }
-                    }
-                    for (Ingredients cheese : Ingredients.getCheeses()) {
-                        if (cheese.getName().equals(part)) {
-                            if (extra) current.setExtraCheese(true);
-                            else current.getCheeses().add(cheese);
-                        }
-                    }
-                    for (Ingredients topping : Ingredients.getRegularToppings()) {
-                        if (topping.getName().equals(part)) {
-                            current.getToppings().add(topping);
-                        }
-                    }
-                    for (Ingredients sauce : Ingredients.getSauces()) {
-                        if (sauce.getName().equals(part)) {
-                            current.getSauces().add(sauce);
-                        }
-                    }
-                }
-            }
-            TextColors.CONFIRM("Receipt loaded into cart!");
-
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("favorites.txt", true))) {
+            writer.write(line.toString());
+            writer.newLine();
+            favorites.add(sandwich);
         } catch (IOException e) {
-            TextColors.ERROR("Receipt not found.");
+            System.out.println(Console.ERROR("Could not save favorite."));
         }
     }
 
@@ -203,14 +125,20 @@ public class ReceiptPrinter {
                 }
 
                 String[] parts = line.split("\\|", -1);
+                if (parts.length < 10) {
+                    continue; // old or malformed line
+                }
 
                 Sandwich fav = new Sandwich();
-                fav.setBreadSize(Integer.parseInt(parts[0]));
+                fav.setBreadSize(Integer.parseInt(parts[0].trim()));
 
                 for (Ingredients bread : Ingredients.getBreads()) {
-                    if (bread.getName().equals(parts[1])) {
+                    if (bread.getName().equals(parts[1].trim())) {
                         fav.setBread(bread);
                     }
+                }
+                if (fav.getBread() == null) {
+                    continue;
                 }
 
                 List<ArrayList<Ingredients>> sources = List.of(Ingredients.getMeats(), Ingredients.getCheeses(),
@@ -218,23 +146,85 @@ public class ReceiptPrinter {
                 List<ArrayList<Ingredients>> targets = List.of(fav.getMeats(), fav.getCheeses(),
                         fav.getToppings(), fav.getSauces());
 
+                for (int i = 0; i < 4; i++) {
+                    if (parts[i + 2].isBlank()) {
+                        continue;
+                    }
+                    for (String name : parts[i + 2].split(",")) {
+                        for (Ingredients ingredient : sources.get(i)) {
+                            if (ingredient.getName().equals(name.trim())) {
+                                targets.get(i).add(ingredient);
+                            }
+                        }
+                    }
+                }
+
+                fav.setExtraMeat(Boolean.parseBoolean(parts[6].trim()));
+                fav.setExtraCheese(Boolean.parseBoolean(parts[7].trim()));
+                fav.setToasted(Boolean.parseBoolean(parts[8].trim()));
+
+                favorites.add(fav);
+            }
+        } catch (IOException e) {
+            // no favorites file yet — return empty list
+        }
+        return favorites;
+    }
+    public static ArrayList<Sandwich> loadSignatures() {
+        ArrayList<Sandwich> signatures = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader("signatures.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isBlank()) {
+                    continue;
+                }
+
+                String[] parts = line.split("\\|", -1);
+                if (parts.length < 10) {
+                    continue; // malformed line
+                }
+
+                Sandwich sig = new Sandwich();
+                sig.setName(parts[0].trim());
+                sig.setBreadSize(Integer.parseInt(parts[1].trim()));
+
+                for (Ingredients bread : Ingredients.getBreads()) {
+                    if (bread.getName().equals(parts[2].trim())) {
+                        sig.setBread(bread);
+                    }
+                }
+                if (sig.getBread() == null) {
+                    continue; // unknown bread, skip line
+                }
+
+                List<ArrayList<Ingredients>> sources = List.of(Ingredients.getMeats(), Ingredients.getCheeses(),
+                        Ingredients.getRegularToppings(), Ingredients.getSauces());
+                List<ArrayList<Ingredients>> targets = List.of(sig.getMeats(), sig.getCheeses(),
+                        sig.getToppings(), sig.getSauces());
+
                 for (int g = 0; g < 4; g++) {
-                    for (String name : parts[g + 2].split(",")) {
+                    if (parts[g + 3].isBlank()) {
+                        continue;
+                    }
+                    for (String name : parts[g + 3].split(",")) {
                         for (Ingredients ingredient : sources.get(g)) {
-                            if (ingredient.getName().equals(name)) {
+                            if (ingredient.getName().equals(name.trim())) {
                                 targets.get(g).add(ingredient);
                             }
                         }
                     }
                 }
 
-                fav.setExtraMeat(Boolean.parseBoolean(parts[6]));
-                fav.setExtraCheese(Boolean.parseBoolean(parts[7]));
-                fav.setToasted(Boolean.parseBoolean(parts[8]));
-                favorites.add(fav);
+                sig.setExtraMeat(Boolean.parseBoolean(parts[7].trim()));
+                sig.setExtraCheese(Boolean.parseBoolean(parts[8].trim()));
+                sig.setToasted(Boolean.parseBoolean(parts[9].trim()));
+
+                signatures.add(sig);
             }
         } catch (IOException e) {
+            System.out.println(Console.ERROR("Could not load signature menu."));
         }
-        return favorites;
+        return signatures;
     }
 }

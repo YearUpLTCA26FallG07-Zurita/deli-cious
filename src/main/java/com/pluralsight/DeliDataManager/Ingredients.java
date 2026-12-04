@@ -105,6 +105,12 @@ public class Ingredients extends Product {
         return extra;
     }
 
+    /**
+     * Updates price over all ingredients based on bread size.
+     * @param ingredient confirms ingredient passed through is bread.
+     * @param size
+     * @return
+     */
     public static BigDecimal getPriceForSize(Ingredients ingredient, int size) {
         if (breads.contains(ingredient)) {
             // 5.50, 7.00, 8.50
@@ -119,7 +125,19 @@ public class Ingredients extends Product {
     }
 
     @Override
-    public Product pickProduct(Product item){
-        return null;
+    public Product pickProduct(Product item) {
+        if (!(item instanceof Ingredients ingredient)) {
+            return null;
+        }
+        return new Ingredients(ingredient);   // copy constructor
+    }
+    public static void pickToppings(Ingredients choice, ArrayList<Ingredients> available,
+                                    ArrayList<Ingredients> picked) {
+        picked.add((Ingredients) choice.pickProduct(choice));
+        available.remove(choice);
+
+        for (int i = 0; i < available.size(); i++) {
+            available.get(i).setId(i + 1);
+        }
     }
 }

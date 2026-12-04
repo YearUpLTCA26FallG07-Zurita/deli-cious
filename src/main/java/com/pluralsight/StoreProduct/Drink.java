@@ -79,18 +79,8 @@ public class Drink extends Product {
 
     public static ArrayList<Drink> getDrinksInventory() {return drinksInventory;}
 
-    public boolean isContainsGluten() {return containsGluten;}
-    public void setContainsGluten(boolean containsGluten) {this.containsGluten = containsGluten;}
-
-    public boolean isContainsDairy() {return containsDairy;}
-    public void setContainsDairy(boolean containsDairy) {this.containsDairy = containsDairy;}
-
     public String getContainerSize() {return containerSize;}
     public void setContainerSize(String containerSize) {this.containerSize = containerSize;}
-
-    public boolean isDiet() {return isDiet;}
-    public void setDiet(boolean diet) {isDiet = diet;}
-
 
     @Override
     public Product pickProduct(Product item){

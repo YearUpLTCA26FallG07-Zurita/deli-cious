@@ -1,7 +1,5 @@
 package com.pluralsight.StoreProduct;
 
-import com.pluralsight.UserInterface.TextColors;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;

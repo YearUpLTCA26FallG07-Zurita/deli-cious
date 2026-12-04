@@ -2,100 +2,90 @@ package com.pluralsight.UserInterface;
 
 import com.pluralsight.DeliDataManager.Ingredients;
 import com.pluralsight.DeliDataManager.ReceiptPrinter;
-import com.pluralsight.DeliDataManager.SignatureMenu;
 import com.pluralsight.StoreProduct.Chips;
 import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Product;
 import com.pluralsight.StoreProduct.Sandwich;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 public class UserInterface {
-    public static ArrayList<Sandwich> favorites = new ArrayList<>();
     private boolean running = true;
-    private final Ingredients inventory = new Ingredients();
     private final Chips chips = new Chips();
-    private final Sandwich deli = new Sandwich();
     private final Drink drink = new Drink();
-    private final ReceiptPrinter printer = new ReceiptPrinter();
 
     public UserInterface() {
     }
 
-    private void init() {
-        ReceiptPrinter.loadFavorites();
-        favorites = ReceiptPrinter.loadFavorites();
-    }
-
+    /**
+     * Starts program by displaying title once, then entering Main Menu.
+     */
     public void display() {
-        TextColors.TITLE_LOGO();
-        init();
+        Console.TITLE_LOGO();
 
         while (running) {
-            TextColors.PAGE_HEADER("Main Menu");
-            TextColors.INSTRUCT("Select an option to get started!");
-            TextColors.MENU_LISTING("""
-                1) Place New Order
-                2) View Favorites Menu
-                3) Lookup A Receipt""");
-            TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
+            Console.PAGE_HEADER("Main Menu");
+            Console.INSTRUCT("Select an option to get started!");
+            Console.MENU_LISTING("""
+                    1) Place New Order
+                    2) View Favorites Menu""");
+            Console.MENU_LISTING(Console.BOLD_UNDERLINE + Console.errorRed +
                     "0) Exit Application");
-            int command = inputValidityChecker(0, 3, "Please enter menu numbers only.");
+
+            int command = inputValidityChecker(0, 2, "Please enter menu numbers only.");
 
             switch (command) {
                 case 1 -> menuNewOrder();
                 case 2 -> processFavoritesMenu();
-                case 3 -> processReceiptLookup();
-                case 0 -> {return;}
-                default -> {}
+                default -> {return;}
             }
         }
     }
 
+    /**
+     * User selects one of either Product to add to their order. Can also view a bonus Signature menu.
+     */
     private void menuNewOrder() {
         while (running) {
-
-            TextColors.PAGE_HEADER("Place New Order");
+            Console.PAGE_HEADER("Place New Order");
             displayCart(Product.ShoppingCart);
-            TextColors.INSTRUCT("What would you like to order today?");
-            TextColors.MENU_LISTING("""
+            Console.INSTRUCT("What would you like to order today?");
+            Console.MENU_LISTING("""
                     1) Sandwich
                     2) Chips
                     3) Drinks""");
 
+            // If shopping cart is empty, user cannot go to checkout.
             int maxOption = 4;
             if (Product.ShoppingCart.isEmpty()) {
-                TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.commandYellow +
+                Console.MENU_LISTING(Console.BOLD_UNDERLINE + Console.commandYellow +
                         "4) View Signature Menu");
             } else {
                 maxOption = 5;
-                TextColors.MENU_LISTING(
-                        TextColors.BOLD_UNDERLINE + TextColors.headerYellow +
-                                "4) Go to Checkout\n" + TextColors.RESET +
-                                TextColors.BOLD_UNDERLINE + TextColors.commandYellow +
+                Console.MENU_LISTING(
+                        Console.BOLD_UNDERLINE + Console.headerYellow +
+                                "4) Go to Checkout\n" + Console.RESET +
+                                Console.BOLD_UNDERLINE + Console.commandYellow +
                                 "5) View Signature Menu");
             }
-            TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
+            Console.MENU_LISTING(Console.BOLD_UNDERLINE + Console.errorRed +
                     "0) Cancel order");
 
-            int command = TextColors.ENTER_YOUR_COMMAND();
-            while (command < 0 || command > maxOption) {
-                System.out.println(TextColors.ERROR("Please enter selections from menu only."));
-                command = TextColors.ENTER_YOUR_COMMAND();
-            }
+            int command = inputValidityChecker(0, maxOption, "Please enter selections from menu only.");
+
 
             switch (command) {
                 case 1 -> processOrderSandwich();
                 case 2 -> processOrderChips();
                 case 3 -> processOrderDrink();
+
+                //loading rest of menu
                 case 4 -> {
                     if (Product.ShoppingCart.isEmpty()) {
                         processSignatureMenu();
-                    } else if (processCheckOut()){
+                    } else if (processCheckOut()) {
                         return;
                     }
                 }
@@ -109,87 +99,106 @@ public class UserInterface {
         }
     }
 
+    /**
+     * Method for ordering a sandwich. Displays prompts and passes input to Sandwich pickProduct().
+     */
     private void processOrderSandwich() {
-        // Size
-        TextColors.PAGE_HEADER("Build A Sandwich");
-        TextColors.INSTRUCT("Select the size of bread you want:");
-        TextColors.MENU_LISTING("""
-            1) Small    (4\") $5.50
-            2) Medium   (8\") $7.00
-            3) Large   (12\") $8.50""");
+
+        // Verify size first to update prices
+        Console.PAGE_HEADER("Build A Sandwich");
+        Console.INSTRUCT("Select the size of bread you want:");
+        Console.MENU_LISTING("""
+                1) Small    (4") $5.50
+                2) Medium   (8") $7.00
+                3) Large   (12") $8.50""");
 
         int breadSize = switch (inputValidityChecker(1, 3, "Please enter size selections from menu only.")) {
             case 1 -> 4;
             case 2 -> 8;
             default -> 12;
         };
-        int sizeStep = breadSize / 4;   // 4" → 1, 8" → 2, 12" → 3
+        int sizeStep = breadSize / 4;
 
-        String sizeLabel = switch (breadSize) {
+        String orderPreview = switch (breadSize) {
             case 4 -> "4\" ";
             case 8 -> "8\" ";
             default -> "12\" ";
 
         };
 
-        String orderPreview = sizeLabel;
-        // Bread
-        TextColors.PAGE_HEADER(orderPreview + "Bread Size Selected");
-        TextColors.INSTRUCT("Select your bread:");
-        displayIngredients(Ingredients.getBreads(), sizeStep, TextColors.BOLD_UNDERLINE + TextColors.errorRed + "0) Cancel order");
+        // Select Bread type
+        Console.PAGE_HEADER(orderPreview + "Bread Size Selected");
+        Console.INSTRUCT("Select your bread:");
+        displayIngredients(Ingredients.getBreads(), sizeStep, Console.BOLD_UNDERLINE + Console.errorRed + "0) Cancel order");
         Ingredients bread = inputValidityChecker(Ingredients.getBreads(),
-                TextColors.ERROR("Please enter bread selections from menu only."));
+                Console.ERROR("Please enter bread selections from menu only."));
 
+        // Entering 0 will return null, letting you cancel your order.
         if (bread == null) {
             return;
         }
 
-        // Toppings
+        // Select Toppings
         orderPreview = orderPreview + bread.getName();
-        ArrayList<Ingredients> meats = pickToppings(orderPreview + " Sandwich: Select Meat Toppings", Ingredients.getMeats(), sizeStep);
+
+        //processPickToppings usage for multiple toppings
+        ArrayList<Ingredients> meats = processPickToppings(orderPreview + " Sandwich: Select Meat Toppings", Ingredients.getMeats(), sizeStep);
         boolean extraMeat = !meats.isEmpty() && askYesNo("\nWould you like extra meat?");
 
-        ArrayList<Ingredients> cheeses = pickToppings(orderPreview + " Sandwich: Select Cheese Toppings", Ingredients.getCheeses(), sizeStep);
+        ArrayList<Ingredients> cheeses = processPickToppings(orderPreview + " Sandwich: Select Cheese Toppings", Ingredients.getCheeses(), sizeStep);
         boolean extraCheese = !cheeses.isEmpty() && askYesNo("\nWould you like extra cheese?");
 
-        ArrayList<Ingredients> toppings = pickToppings(orderPreview + " Sandwich: Select Regular Toppings", Ingredients.getRegularToppings(), sizeStep);
-        ArrayList<Ingredients> sauces = pickToppings(orderPreview + " Sandwich: Select Sauces", Ingredients.getSauces(), sizeStep);
+        ArrayList<Ingredients> toppings = processPickToppings(orderPreview + " Sandwich: Select Regular Toppings", Ingredients.getRegularToppings(), sizeStep);
+        ArrayList<Ingredients> sauces = processPickToppings(orderPreview + " Sandwich: Select Sauces", Ingredients.getSauces(), sizeStep);
 
+        // Toasted sandwich option
         boolean toasted = askYesNo("\nWould you like the sandwich toasted?");
 
-        // Build and add to cart
-        Sandwich sandwich = new Sandwich();
-        sandwich.setBreadSize(breadSize);
-        sandwich.setBread(bread);
-        sandwich.setMeats(meats);
-        sandwich.setCheeses(cheeses);
-        sandwich.setToppings(toppings);
-        sandwich.setSauces(sauces);
-        sandwich.setExtraMeat(extraMeat);
-        sandwich.setExtraCheese(extraCheese);
-        sandwich.setToasted(toasted);
+        // Build Product to send to Sandwich's inherited pickProduct() method.
+        Sandwich order = new Sandwich();
+        order.setBreadSize(breadSize);
+        order.setBread(bread);
+        order.setMeats(meats);
+        order.setCheeses(cheeses);
+        order.setToppings(toppings);
+        order.setSauces(sauces);
+        order.setExtraMeat(extraMeat);
+        order.setExtraCheese(extraCheese);
+        order.setToasted(toasted);
+
+        Product sandwich = new Sandwich().pickProduct(order);
 
         Product.ShoppingCart.add(sandwich);
-        TextColors.CONFIRM("Sandwich has been added to cart!");
+        Console.CONFIRM("Sandwich has been added to cart!");
     }
 
-    private ArrayList<Ingredients> pickToppings(String title, ArrayList<Ingredients> options, int sizeStep) {
+    /**
+     * Loop sequence for user to add multiple toppings, one of each.
+     * @param title Header stating what ingredient is being added
+     * @param options array containing the specific Ingredients (meat, cheese, others)
+     * @param sizeStep used to display updated prices according to bread size
+     * @return picked ingredients
+     */
+    private ArrayList<Ingredients> processPickToppings(String title, ArrayList<Ingredients> options, int sizeStep) {
+
+        //Arrays used to temporarily remove ingredient option upon selection to prevent duplicates.
         ArrayList<Ingredients> available = new ArrayList<>(options);
         ArrayList<Ingredients> picked = new ArrayList<>();
 
+        //List used to preserve ingredient IDs so they can be properly updated when one is removed/restored.
         int[] originalIds = new int[options.size()];
         for (int i = 0; i < options.size(); i++) {
             originalIds[i] = options.get(i).getId();
         }
 
-        while (!available.isEmpty()) {
-            renumber(available);
 
-            TextColors.PAGE_HEADER(title);
-            TextColors.INSTRUCT("""
+        while (!available.isEmpty()) {
+            Console.PAGE_HEADER(title);
+            Console.INSTRUCT("""
                 Select one option at a time.
                 To skip topping, enter 0.""");
 
+            //Shows user what they've picked so far
             if (!picked.isEmpty()) {
                 StringBuilder selected = new StringBuilder("You selected: ");
                 for (int i = 0; i < picked.size(); i++) {
@@ -198,58 +207,61 @@ public class UserInterface {
                     }
                     selected.append(picked.get(i).getName());
                 }
-                TextColors.CONFIRM(String.valueOf(selected));
+                Console.CONFIRM(selected.toString());
             }
+
 
             displayIngredients(available, sizeStep, "0) Done");
             Ingredients choice = inputValidityChecker(available,
-                    TextColors.ERROR("Please enter selections from menu only."));
+                    Console.ERROR("Please enter selections from menu only."));
 
             if (choice == null) {
                 break;
             }
-            picked.add(choice);
-            available.remove(choice);
+            Ingredients.pickToppings(choice, available, picked);
         }
 
         if (available.isEmpty()) {
-            TextColors.CONFIRM("All options selected!");
+            Console.CONFIRM("All options selected!");
         }
 
+        // restore original ids
         for (int i = 0; i < options.size(); i++) {
             options.get(i).setId(originalIds[i]);
         }
         return picked;
     }
 
-    private void renumber(ArrayList<Ingredients> list) {
-        for (int i = 0; i < list.size(); i++) {
-            list.get(i).setId(i + 1);
+    /**
+     * Small helper for yes/no prompts (adding extra ingredients and toast sandwich).
+     * @param question the prompt
+     * @return boolean to perform action
+     */
+    private boolean askYesNo(String question) {
+        Console.INSTRUCT(question);
+        Console.MENU_LISTING("""
+                1) Yes
+                0) No""");
+
+        int option = (inputValidityChecker(0, 1, "Please enter 1 or 0."));
+        boolean proceed;
+        if (option == 1) {
+            proceed = true;
+        } else {
+            proceed = false;
         }
+        return proceed;
     }
 
-    private boolean askYesNo(String question) {
-        TextColors.INSTRUCT(question);
-        TextColors.MENU_LISTING("""
-            1) Yes
-            0) No""");
-
-        int option =  (inputValidityChecker(0, 1, "Please enter 1 or 0."));
-            boolean proceed;
-            if (option == 1) {
-                proceed = true;
-            } else {
-                proceed = false;
-            }
-         return proceed;
-        }
-
+    /**
+     * Method for ordering chips. Displays prompts and passes input to Chips pickProduct().
+     */
     private void processOrderChips() {
-        TextColors.PAGE_HEADER("Order A Bag of Chips");
+        Console.PAGE_HEADER("Order A Bag of Chips");
 
         while (running) {
 
-            TextColors.INSTRUCT("Select a bag of chips to add to order:");
+            Console.INSTRUCT("Select a bag of chips to add to order:");
             displayInventory(Chips.getChipsInventory(), "0) Return to Main Menu");
 
             displayCart(Chips.ChipsHolder);
@@ -262,21 +274,19 @@ public class UserInterface {
             }
             chips.pickProduct(chipsSelection);
 
-            TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(chipsSelection.getName()));
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            TextColors.PAGE_HEADER("Add Another Bag of Chips");
+            Console.CONFIRM("\"%s\" has been added to cart!".formatted(chipsSelection.getName()));
+            Console.PAGE_HEADER("Add Another Bag of Chips");
         }
-    } //todo re-enable thread sleep when done
+    }
 
+    /**
+     * Method for ordering drinks. Displays prompts and passes input to Drink pickProduct().
+     */
     private void processOrderDrink() {
-        TextColors.PAGE_HEADER("Order A Drink");
+        Console.PAGE_HEADER("Order A Drink");
 
         while (running) {
-            TextColors.INSTRUCT("Select a drink to add to order:");
+            Console.INSTRUCT("Select a drink to add to order:");
             displayInventory(Drink.getDrinksInventory(), "0) Return to Main Menu");
 
             displayCart(Drink.DrinksHolder);
@@ -287,9 +297,9 @@ public class UserInterface {
                 System.out.println();
                 return;
             }
-            TextColors.PAGE_HEADER("%s: Select Cup Size".formatted(drinkSelection.getName()));
-            TextColors.INSTRUCT("Select a drink size:");
-            TextColors.MENU_LISTING("""
+            Console.PAGE_HEADER("%s: Select Cup Size".formatted(drinkSelection.getName()));
+            Console.INSTRUCT("Select a drink size:");
+            Console.MENU_LISTING("""
                     1) Small            ($2.00)
                     2) Medium           ($2.50)
                     3) Large            ($3.00)
@@ -300,50 +310,57 @@ public class UserInterface {
             drink.getPriceForSize(drinkSelection, drinkSize);
             drink.pickProduct(drinkSelection);
 
-            TextColors.CONFIRM("%s \"%s\" has been added to cart!".formatted(drinkSelection.getContainerSize(), drinkSelection.getName()));
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            TextColors.PAGE_HEADER("Add Another Drink");
+            Console.CONFIRM("%s \"%s\" has been added to cart!".formatted(drinkSelection.getContainerSize(), drinkSelection.getName()));
+            Console.PAGE_HEADER("Add Another Drink");
         }
     }
 
+    /**
+     * BONUS: Signature menu displays pre-built sandwich orders user can add to cart and purchase.
+     */
     private void processSignatureMenu() {
-        System.out.println("Signature menu");
-        TextColors.PAGE_HEADER(TextColors.commandYellow + "SIGNATURE MENU");
+        Console.PAGE_HEADER(Console.commandYellow + "SIGNATURE MENU");
 
         while (running) {
-            TextColors.INSTRUCT("Select one of our signature combos to add to cart!");
-            TextColors.MENU_LISTING("""
-                    1) American Boy
-                    2) The Meat Mountain
-                    3) The Cheese++
-                    4) El Isaelito
-                    
-                    0) Go Back""");
+            ArrayList<Sandwich> signatures = ReceiptPrinter.loadSignatures();
+            if (signatures.isEmpty()) {
+                System.out.println(Console.ERROR("No signature sandwiches available."));
+                return;
+            }
 
-            int choice = inputValidityChecker(0, 4, "Please enter selections from menu only.");
+            Console.INSTRUCT("Select one of our signature combos to add to cart!");
+
+            StringBuilder listing = new StringBuilder();
+            for (int i = 0; i < signatures.size(); i++) {
+                listing.append(i + 1).append(") ").append(signatures.get(i).getName()).append("\n");
+            }
+            listing.append("\n0) Go Back");
+            Console.MENU_LISTING(listing.toString());
+
+            int choice = inputValidityChecker(0, signatures.size(), "Please enter selections from menu only.");
             if (choice == 0) {
                 return;
             }
 
-            SignatureMenu sandwich = new SignatureMenu(choice);
+            Sandwich sandwich = signatures.get(choice - 1);
             Product.ShoppingCart.add(sandwich);
-            TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(sandwich.getName()));
+            Console.CONFIRM("\"%s\" has been added to cart!".formatted(sandwich.getName()));
         }
     }
 
+    /**
+     * ZEKKE BONUS: Favorite menu holds saved orders if requested at checkout to be reordered again in the future.
+     */
     private void processFavoritesMenu() {
-        TextColors.PAGE_HEADER("Favorites Menu");
+        ArrayList<Sandwich> favorites = new ArrayList<>();
+        Console.PAGE_HEADER("Favorites Menu");
 
         if (favorites.isEmpty()) {
-            TextColors.INSTRUCT("No favorites saved yet. Save a sandwich at checkout to see it here.");
+            Console.INSTRUCT("No favorites saved yet. Save a sandwich at checkout to see it here.");
             return;
         }
 
-        TextColors.INSTRUCT("Select a favorite to add to your order:");
+        Console.INSTRUCT("Select a favorite to add to your order:");
         String menu = "";
         for (int i = 0; i < favorites.size(); i++) {
             Sandwich fav = favorites.get(i);
@@ -367,36 +384,24 @@ public class UserInterface {
             }
             menu += "\n     " + details;
         }
-        TextColors.MENU_LISTING(menu);
-        TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n0) Return to Main Menu");
+        Console.MENU_LISTING(menu);
+        Console.MENU_LISTING(Console.BOLD_UNDERLINE + "\n0) Return to Main Menu");
 
         int choice = inputValidityChecker(0, favorites.size(), "Please enter selections from menu only.");
         if (choice == 0) {
             return;
         }
 
-        // Add a fresh copy so the saved favorite never changes
-        Sandwich fav = favorites.get(choice - 1);
-        Sandwich copy = new Sandwich();
-        copy.setBreadSize(fav.getBreadSize());
-        copy.setBread(fav.getBread());
-        copy.setMeats(new ArrayList<>(fav.getMeats()));
-        copy.setCheeses(new ArrayList<>(fav.getCheeses()));
-        copy.setToppings(new ArrayList<>(fav.getToppings()));
-        copy.setSauces(new ArrayList<>(fav.getSauces()));
-        copy.setExtraMeat(fav.isExtraMeat());
-        copy.setExtraCheese(fav.isExtraCheese());
-        copy.setToasted(fav.isToasted());
-
+        Product copy = new Sandwich().pickProduct(favorites.get(choice - 1));
         Product.ShoppingCart.add(copy);
-        TextColors.CONFIRM("Favorite added to cart!");
+        Console.CONFIRM("Favorite added to cart!");
         menuNewOrder();   // go straight to the order screen
     }
 
     private boolean processCheckOut() {
         while (true) {
-            TextColors.PAGE_HEADER("Checkout: Order Preview");
-            TextColors.INSTRUCT("Review your current order:");
+            Console.PAGE_HEADER("Checkout: Order Preview");
+            Console.INSTRUCT("Review your current order:");
             displayCart(Product.ShoppingCart);
 
             BigDecimal subtotal = BigDecimal.ZERO;
@@ -410,62 +415,74 @@ public class UserInterface {
 
             BigDecimal tax_rate = new BigDecimal("0.07");
 
-            BigDecimal tax   = subtotal.multiply(tax_rate);
+            BigDecimal tax = subtotal.multiply(tax_rate);
             BigDecimal total = subtotal.add(tax);
 
             System.out.println("-".repeat(57));
-            System.out.printf("%sSubtotal:%s $%-39.2f%n", TextColors.BOLD, TextColors.RESET, subtotal);
-            System.out.printf("%sTax:%s      $%-39.2f%n", TextColors.BOLD, TextColors.RESET, tax);
-            System.out.printf("%sTotal:%s    $%-39.2f%n%n", TextColors.BOLD_UNDERLINE, TextColors.BOLD_UNDERLINE_OFF, total);
+            System.out.printf("%sSubtotal:%s $%-39.2f%n", Console.BOLD, Console.RESET, subtotal);
+            System.out.printf("%sTax:%s      $%-39.2f%n", Console.BOLD, Console.RESET, tax);
+            System.out.printf("%sTotal:%s    $%-39.2f%n%n", Console.BOLD_UNDERLINE, Console.BOLD_UNDERLINE_OFF, total);
 
-            TextColors.INSTRUCT("What would you like to do now?");
-            TextColors.MENU_LISTING("""
-                1) Proceed to payment
-                2) Continue shopping
-                """);
-            TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
+            Console.INSTRUCT("What would you like to do now?");
+            Console.MENU_LISTING("""
+                    1) Proceed to payment
+                    2) Continue shopping
+                    """);
+            Console.MENU_LISTING(Console.BOLD_UNDERLINE + Console.errorRed +
                     "0) Cancel order");
 
             int option = inputValidityChecker(0, 2, "Please enter selections from menu only.");
 
             switch (option) {
                 case 1 -> {
-                    printer.saveReceipt(Product.ShoppingCart);
+                    ReceiptPrinter.saveReceipt(Product.ShoppingCart);
+                    ArrayList<Sandwich> favorites = ReceiptPrinter.loadFavorites();
+
                     for (Product item : Product.ShoppingCart) {
-                        if (item instanceof Sandwich s && askYesNo("Save your " + s.getBreadSize() + "\" "
-                                + s.getBread().getName() + " Sandwich to favorites?")) {
+                        if (!(item instanceof Sandwich sandwich)) {
+                            continue;
+                        }
 
-                            String line = s.getBreadSize() + "|" + s.getBread().getId() + "|";
-                            for (ArrayList<Ingredients> group : List.of(s.getMeats(), s.getCheeses(), s.getToppings(), s.getSauces())) {
-                                String ids = "";
-                                for (Ingredients ingredient : group) {
-                                    if (!ids.isEmpty()) {
-                                        ids += ",";
-                                    }
-                                    ids += ingredient.getId();
-                                }
-                                line += ids + "|";
+                        boolean alreadyFavorite = false;
+                        for (Sandwich fav : favorites) {
+                            boolean same = fav.getBreadSize() == sandwich.getBreadSize()
+                                    && fav.getBread().getName().equals(sandwich.getBread().getName())
+                                    && fav.isExtraMeat() == sandwich.isExtraMeat()
+                                    && fav.isExtraCheese() == sandwich.isExtraCheese()
+                                    && fav.isToasted() == sandwich.isToasted();
+
+                            List<ArrayList<Ingredients>> favGroups = List.of(fav.getMeats(), fav.getCheeses(),
+                                    fav.getToppings(), fav.getSauces());
+                            List<ArrayList<Ingredients>> newGroups = List.of(sandwich.getMeats(), sandwich.getCheeses(),
+                                    sandwich.getToppings(), sandwich.getSauces());
+
+                            for (int g = 0; g < 4 && same; g++) {
+                                same = favGroups.get(g).stream().map(Ingredients::getName).toList()
+                                        .equals(newGroups.get(g).stream().map(Ingredients::getName).toList());
                             }
-                            line += s.isExtraMeat() + "|" + s.isExtraCheese() + "|" + s.isToasted();
 
-                            try (BufferedWriter writer = new BufferedWriter(new FileWriter("favorites.txt", true))) {
-                                writer.write(line);
-                                writer.newLine();
-                                favorites.add(s);
-                            } catch (IOException e) {
-                                System.out.println(TextColors.ERROR("Could not save favorite."));
+                            if (same) {
+                                alreadyFavorite = true;
+                                break;
                             }
                         }
+
+                        if (!alreadyFavorite && askYesNo("Save your " + sandwich.getBreadSize() + "\" "
+                                + sandwich.getBread().getName() + " Sandwich to favorites?")) {
+                            ReceiptPrinter.saveFavorites(sandwich, favorites);
+                        }
                     }
-                    TextColors.CONFIRM("""
-                            Purchase Completed!
-                            Have a great day!""");
+
+                    Console.CONFIRM("""
+            Purchase Completed!
+            Have a great day!""");
                     try {
                         Thread.sleep(2000);
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                     }
-                    for (Product item : Product.ShoppingCart){
+
+                    for (Product item : Product.ShoppingCart) {
                         item.setCartQuantity(0);
                     }
                     Product.ShoppingCart.clear();
@@ -480,18 +497,19 @@ public class UserInterface {
                     }
                 }
             }
+            return false;
         }
     }
 
     private boolean processCancelOrder() {
-        TextColors.WARN("""
-            Are you sure you want to cancel?
-            This action cannot be undone.""");
+        Console.WARN("""
+                Are you sure you want to cancel?
+                This action cannot be undone.""");
 
-        TextColors.MENU_LISTING("""
-            1) Yes, cancel order.
-            
-            0) No, return to order review.""");
+        Console.MENU_LISTING("""
+                1) Yes, cancel order.
+                
+                0) No, return to order review.""");
 
         int confirm = inputValidityChecker(0, 1, "Please enter selections from menu only.");
 
@@ -500,32 +518,30 @@ public class UserInterface {
                 item.setCartQuantity(0);
             }
             Product.ShoppingCart.clear();
-            TextColors.CONFIRM("""
-                Order cancelled.
-                Returning to Main Menu...""");
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-
+            Console.CONFIRM("""
+                    Order cancelled.
+                    Returning to Main Menu...""");
             return true;
         }
         return false;
     }
 
-    private void processReceiptLookup() {
-
-    }
-
+    /**
+     * Exception Handler for Input: reads int menu input and throws exception if input is not an available option.
+     * Method doesn't end until valid input is entered.
+     * @param minSelection lowest int menu number (usually 0 for exiting)
+     * @param maxSelection highest int menu number
+     * @param errorMessage specific error message for menu
+     * @return validated input
+     */
     private int inputValidityChecker(int minSelection, int maxSelection, String errorMessage) {
         while (true) {
             try {
-                int option = TextColors.ENTER_YOUR_COMMAND();
+                int option = Console.ENTER_YOUR_COMMAND();
 
                 if (option < minSelection || option > maxSelection) {
                     throw new IllegalArgumentException(
-                            TextColors.ERROR(errorMessage));
+                            Console.ERROR(errorMessage));
                 }
                 return option;
 
@@ -535,9 +551,17 @@ public class UserInterface {
         }
     }
 
+    /**
+     * OVERLOADED Exception Handler: reads int menu input and compares it to a Product's ID to send back.
+     * Method doesn't end until it can pick a matching ingredient.
+     * @param list Product list (Ingredient, Chips, Drink)
+     * @param errorMessage custom error message
+     * @return Product with equating ID
+     * @param <T> the different Product classes (besides Sandwich)
+     */
     public <T extends Product> T inputValidityChecker(ArrayList<T> list, String errorMessage) {
         while (true) {
-            int option = TextColors.ENTER_YOUR_COMMAND();
+            int option = Console.ENTER_YOUR_COMMAND();
 
             if (option == 0) {
                 return null;
@@ -552,29 +576,48 @@ public class UserInterface {
         }
     }
 
+    /**
+     * Iterates through Chips and Drinks inventory.
+     * @param list the array holding the Chips or Drink Products
+     * @param exitMessage menu option that exits menu
+     * @param <T> meant to take only either Chips or Drink
+     */
     public <T> void displayInventory(ArrayList<T> list, String exitMessage) {
         for (T item : list) {
-            TextColors.MENU_LISTING(item);
+            Console.MENU_LISTING(item);
         }
-        TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n" + exitMessage);
+        Console.MENU_LISTING(Console.BOLD_UNDERLINE + "\n" + exitMessage);
     }
+
+    /**
+     * Iterates only through Ingredients inventory
+     * @param list takes in only Ingredients
+     * @param sizeStep passed-in bread size int used for Ingredients.getPriceForSize to update pricing.
+     * @param exitMessage menu option that exits menu
+     */
     private void displayIngredients(ArrayList<Ingredients> list, int sizeStep, String exitMessage) {
         for (Ingredients item : list) {
             BigDecimal price = Ingredients.getPriceForSize(item, sizeStep);
             String line = "%2d) %-44s(%3d cal.)%12s".formatted(
                     item.getId(), item.getName(), item.getCalories(), "$" + String.format("%.2f", price));
 
-            TextColors.MENU_LISTING((Object) line);
+            Console.MENU_LISTING((Object) line);
         }
-        TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n" + exitMessage);
+        Console.MENU_LISTING(Console.BOLD_UNDERLINE + "\n" + exitMessage);
     }
 
+    /**
+     * Displays current shopping cart, tracking all items added.
+     * The Product menus have a unique cart that only shows Products of that class being added. Resets when returning to New Order.
+     * @param cart takes in Product.ShoppingCart or Product holder arrays.
+     * @param <T> can take in any of the Product child objects.
+     */
     public <T extends Product> void displayCart(ArrayList<T> cart) {
         if (cart.isEmpty()) {
             return;
         }
 
-        System.out.println(TextColors.BOLD_UNDERLINE + "~ Shopping Cart ~" + TextColors.RESET);
+        System.out.println(Console.BOLD_UNDERLINE + "~ Shopping Cart ~" + Console.RESET);
 
         // Sandwiches
         int counter = 1;
@@ -582,7 +625,7 @@ public class UserInterface {
         for (T item : cart) {
             if (item instanceof Sandwich sandwich) {
                 if (!labelPrinted) {
-                    System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Sandwiches:" + TextColors.RESET);
+                    System.out.println(Console.ITALIC + Console.UNDERLINE + "Sandwiches:" + Console.RESET);
                     labelPrinted = true;
                 }
 
@@ -632,7 +675,7 @@ public class UserInterface {
         for (T item : cart) {
             if (item instanceof Chips) {
                 if (!labelPrinted) {
-                    System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Chips:" + TextColors.RESET);
+                    System.out.println(Console.ITALIC + Console.UNDERLINE + "Chips:" + Console.RESET);
                     labelPrinted = true;
                 }
                 String price = "$" + String.format("%.2f", item.getPriceTotal());
@@ -650,7 +693,7 @@ public class UserInterface {
         for (T item : cart) {
             if (item instanceof Drink) {
                 if (!labelPrinted) {
-                    System.out.println(TextColors.ITALIC + TextColors.UNDERLINE + "Drinks:" + TextColors.RESET);
+                    System.out.println(Console.ITALIC + Console.UNDERLINE + "Drinks:" + Console.RESET);
                     labelPrinted = true;
                 }
                 String label = ((Drink) item).getContainerSize() + " " + item.getName();

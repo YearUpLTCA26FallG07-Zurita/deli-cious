@@ -76,6 +76,21 @@ public class Sandwich extends Product {
 
     @Override
     public Product pickProduct(Product item) {
-        return null;   // required by Product
+        if (!(item instanceof Sandwich order) || order.getBread() == null) {
+            return null;
+        }
+
+        Sandwich sandwich = new Sandwich();
+        sandwich.setBreadSize(order.getBreadSize());
+        sandwich.setBread(order.getBread());
+        sandwich.setMeats(new ArrayList<>(order.getMeats()));
+        sandwich.setCheeses(new ArrayList<>(order.getCheeses()));
+        sandwich.setToppings(new ArrayList<>(order.getToppings()));
+        sandwich.setSauces(new ArrayList<>(order.getSauces()));
+        sandwich.setExtraMeat(order.isExtraMeat() && !order.getMeats().isEmpty());
+        sandwich.setExtraCheese(order.isExtraCheese() && !order.getCheeses().isEmpty());
+        sandwich.setToasted(order.isToasted());
+        return sandwich;
     }
+
 }
