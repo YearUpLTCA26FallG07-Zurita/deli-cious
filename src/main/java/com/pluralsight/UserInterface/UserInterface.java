@@ -2,21 +2,20 @@ package com.pluralsight.UserInterface;
 
 import com.pluralsight.DeliDataManager.Ingredients;
 import com.pluralsight.DeliDataManager.ReceiptPrinter;
+import com.pluralsight.DeliDataManager.SignatureMenu;
 import com.pluralsight.StoreProduct.Chips;
 import com.pluralsight.StoreProduct.Drink;
 import com.pluralsight.StoreProduct.Product;
 import com.pluralsight.StoreProduct.Sandwich;
-import jdk.swing.interop.SwingInterOpUtils;
-import org.w3c.dom.Text;
-
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.List;
 
 public class UserInterface {
-    public static ArrayList<Ingredients> SandwichBuild = new ArrayList<>();
+    public static ArrayList<Sandwich> favorites = new ArrayList<>();
     private boolean running = true;
     private final Ingredients inventory = new Ingredients();
     private final Chips chips = new Chips();
@@ -28,48 +27,12 @@ public class UserInterface {
     }
 
     private void init() {
-        testOrder();
-        //todo filewriter and bonus filereader go here
-
-    }
-
-    public void testOrder() {
-        Sandwich test = new Sandwich(
-                1,
-                "Test Sandwich",
-                100,
-                12.0,
-                BigDecimal.valueOf(15.00),
-                4,
-                Ingredients.WHITE_BREAD,
-                Ingredients.HAM,
-                Ingredients.BACON,
-                Ingredients.CHEDDAR,
-                Ingredients.PROVOLONE,
-                Ingredients.LETTUCE,
-                Ingredients.TOMATOES,
-                Ingredients.PICKLES,
-                Ingredients.MAYO,
-                Ingredients.ITALIAN,
-                false);
-
-        Chips.KETTLE_JALAPENO.setCartQuantity(1);
-        Chips.LATE_JULY_NACHO_CHIPOTLE.setCartQuantity(1);
-        Drink.SPRITE.setCartQuantity(1);
-        Drink.FANTA_ORANGE.setCartQuantity(1);
-
-        Product.ShoppingCart.add(test);
-        Product.ShoppingCart.add(test);
-        Product.ShoppingCart.add(Chips.KETTLE_JALAPENO);
-        Product.ShoppingCart.add(Chips.LATE_JULY_NACHO_CHIPOTLE);
-        Product.ShoppingCart.add(Drink.SPRITE);
-        Product.ShoppingCart.add(Drink.FANTA_ORANGE);
-
-        TextColors.CONFIRM("Order built.");
+        ReceiptPrinter.loadFavorites();
+        favorites = ReceiptPrinter.loadFavorites();
     }
 
     public void display() {
-        System.out.println("Welcome to the DELI");      //todo Replace with TITLE
+        TextColors.TITLE_LOGO();
         init();
 
         while (running) {
@@ -78,9 +41,9 @@ public class UserInterface {
             TextColors.MENU_LISTING("""
                 1) Place New Order
                 2) View Favorites Menu
-                3) Lookup A Receipt"""
-                    + "\u001B[38;2;186;32;58m" +
-                    "\n\n0) Exit Application");
+                3) Lookup A Receipt""");
+            TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
+                    "0) Exit Application");
             int command = inputValidityChecker(0, 3, "Please enter menu numbers only.");
 
             switch (command) {
@@ -117,7 +80,7 @@ public class UserInterface {
                                 "5) View Signature Menu");
             }
             TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
-                    "0) Cancel Order");
+                    "0) Cancel order");
 
             int command = TextColors.ENTER_YOUR_COMMAND();
             while (command < 0 || command > maxOption) {
@@ -173,7 +136,7 @@ public class UserInterface {
         // Bread
         TextColors.PAGE_HEADER(orderPreview + "Bread Size Selected");
         TextColors.INSTRUCT("Select your bread:");
-        displayIngredients(Ingredients.getBreads(), sizeStep, "0) Cancel Order");
+        displayIngredients(Ingredients.getBreads(), sizeStep, TextColors.BOLD_UNDERLINE + TextColors.errorRed + "0) Cancel order");
         Ingredients bread = inputValidityChecker(Ingredients.getBreads(),
                 TextColors.ERROR("Please enter bread selections from menu only."));
 
@@ -300,11 +263,11 @@ public class UserInterface {
             chips.pickProduct(chipsSelection);
 
             TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(chipsSelection.getName()));
-//            try {
-//                Thread.sleep(2000);
-//            } catch (InterruptedException e) {
-//                Thread.currentThread().interrupt();
-//            }
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             TextColors.PAGE_HEADER("Add Another Bag of Chips");
         }
     } //todo re-enable thread sleep when done
@@ -338,24 +301,96 @@ public class UserInterface {
             drink.pickProduct(drinkSelection);
 
             TextColors.CONFIRM("%s \"%s\" has been added to cart!".formatted(drinkSelection.getContainerSize(), drinkSelection.getName()));
-//            try {
-//                Thread.sleep(2000);
-//            } catch (InterruptedException e) {
-//                Thread.currentThread().interrupt();
-//            }
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             TextColors.PAGE_HEADER("Add Another Drink");
         }
     }
 
     private void processSignatureMenu() {
         System.out.println("Signature menu");
+        TextColors.PAGE_HEADER(TextColors.commandYellow + "SIGNATURE MENU");
 
+        while (running) {
+            TextColors.INSTRUCT("Select one of our signature combos to add to cart!");
+            TextColors.MENU_LISTING("""
+                    1) American Boy
+                    2) The Meat Mountain
+                    3) The Cheese++
+                    4) El Isaelito
+                    
+                    0) Go Back""");
 
+            int choice = inputValidityChecker(0, 4, "Please enter selections from menu only.");
+            if (choice == 0) {
+                return;
+            }
 
+            SignatureMenu sandwich = new SignatureMenu(choice);
+            Product.ShoppingCart.add(sandwich);
+            TextColors.CONFIRM("\"%s\" has been added to cart!".formatted(sandwich.getName()));
+        }
     }
 
     private void processFavoritesMenu() {
+        TextColors.PAGE_HEADER("Favorites Menu");
 
+        if (favorites.isEmpty()) {
+            TextColors.INSTRUCT("No favorites saved yet. Save a sandwich at checkout to see it here.");
+            return;
+        }
+
+        TextColors.INSTRUCT("Select a favorite to add to your order:");
+        String menu = "";
+        for (int i = 0; i < favorites.size(); i++) {
+            Sandwich fav = favorites.get(i);
+            if (i > 0) {
+                menu += "\n";
+            }
+            menu += "%2d) %-40s $%.2f".formatted(i + 1,
+                    fav.getBreadSize() + "\" " + fav.getBread().getName() + " Sandwich", fav.getPriceTotal());
+
+            String details = "";
+            for (ArrayList<Ingredients> group : List.of(fav.getMeats(), fav.getCheeses(), fav.getToppings(), fav.getSauces())) {
+                for (Ingredients ingredient : group) {
+                    if (!details.isEmpty()) {
+                        details += ", ";
+                    }
+                    details += ingredient.getName();
+                }
+            }
+            if (fav.isToasted()) {
+                details += ", Toasted";
+            }
+            menu += "\n     " + details;
+        }
+        TextColors.MENU_LISTING(menu);
+        TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + "\n0) Return to Main Menu");
+
+        int choice = inputValidityChecker(0, favorites.size(), "Please enter selections from menu only.");
+        if (choice == 0) {
+            return;
+        }
+
+        // Add a fresh copy so the saved favorite never changes
+        Sandwich fav = favorites.get(choice - 1);
+        Sandwich copy = new Sandwich();
+        copy.setBreadSize(fav.getBreadSize());
+        copy.setBread(fav.getBread());
+        copy.setMeats(new ArrayList<>(fav.getMeats()));
+        copy.setCheeses(new ArrayList<>(fav.getCheeses()));
+        copy.setToppings(new ArrayList<>(fav.getToppings()));
+        copy.setSauces(new ArrayList<>(fav.getSauces()));
+        copy.setExtraMeat(fav.isExtraMeat());
+        copy.setExtraCheese(fav.isExtraCheese());
+        copy.setToasted(fav.isToasted());
+
+        Product.ShoppingCart.add(copy);
+        TextColors.CONFIRM("Favorite added to cart!");
+        menuNewOrder();   // go straight to the order screen
     }
 
     private boolean processCheckOut() {
@@ -387,17 +422,49 @@ public class UserInterface {
             TextColors.MENU_LISTING("""
                 1) Proceed to payment
                 2) Continue shopping
-                
-                0) Cancel order""");
+                """);
+            TextColors.MENU_LISTING(TextColors.BOLD_UNDERLINE + TextColors.errorRed +
+                    "0) Cancel order");
 
             int option = inputValidityChecker(0, 2, "Please enter selections from menu only.");
 
             switch (option) {
                 case 1 -> {
                     printer.saveReceipt(Product.ShoppingCart);
+                    for (Product item : Product.ShoppingCart) {
+                        if (item instanceof Sandwich s && askYesNo("Save your " + s.getBreadSize() + "\" "
+                                + s.getBread().getName() + " Sandwich to favorites?")) {
+
+                            String line = s.getBreadSize() + "|" + s.getBread().getId() + "|";
+                            for (ArrayList<Ingredients> group : List.of(s.getMeats(), s.getCheeses(), s.getToppings(), s.getSauces())) {
+                                String ids = "";
+                                for (Ingredients ingredient : group) {
+                                    if (!ids.isEmpty()) {
+                                        ids += ",";
+                                    }
+                                    ids += ingredient.getId();
+                                }
+                                line += ids + "|";
+                            }
+                            line += s.isExtraMeat() + "|" + s.isExtraCheese() + "|" + s.isToasted();
+
+                            try (BufferedWriter writer = new BufferedWriter(new FileWriter("favorites.txt", true))) {
+                                writer.write(line);
+                                writer.newLine();
+                                favorites.add(s);
+                            } catch (IOException e) {
+                                System.out.println(TextColors.ERROR("Could not save favorite."));
+                            }
+                        }
+                    }
                     TextColors.CONFIRM("""
                             Purchase Completed!
-                            Thank you for your purchase!""");
+                            Have a great day!""");
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
                     for (Product item : Product.ShoppingCart){
                         item.setCartQuantity(0);
                     }
@@ -436,6 +503,11 @@ public class UserInterface {
             TextColors.CONFIRM("""
                 Order cancelled.
                 Returning to Main Menu...""");
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
 
             return true;
         }
@@ -504,7 +576,6 @@ public class UserInterface {
 
         System.out.println(TextColors.BOLD_UNDERLINE + "~ Shopping Cart ~" + TextColors.RESET);
 
-        // Sandwiches
         // Sandwiches
         int counter = 1;
         boolean labelPrinted = false;

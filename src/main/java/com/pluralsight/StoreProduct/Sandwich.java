@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 
 public class Sandwich extends Product {
-    public Ingredients inventory = new Ingredients();
 
     // ---------- FIELDS ----------
     private int                    breadSize;     // 4, 8, or 12 (inches)
@@ -19,40 +18,9 @@ public class Sandwich extends Product {
     private boolean                extraCheese;
     private boolean                toasted;
 
-    public static ArrayList<Product> SandwichHolder = new ArrayList<>();
-
-    // ---------- CONSTRUCTORS ----------
+    // ---------- CONSTRUCTOR ----------
     public Sandwich() {
         super(0, "Sandwich", 0, 0.0, BigDecimal.ZERO);
-    }
-
-    // Kept so testOrder() still works; nulls are skipped
-    public Sandwich(int id, String name, int calories, double servingSize, BigDecimal priceTotal,
-                    int breadSize, Ingredients bread,
-                    Ingredients meat1, Ingredients meat2,
-                    Ingredients cheese1, Ingredients cheese2,
-                    Ingredients regularTopping1, Ingredients regularTopping2, Ingredients regularTopping3,
-                    Ingredients sauce1, Ingredients sauce2,
-                    boolean toasted) {
-        super(id, name, calories, servingSize, priceTotal);
-        this.breadSize = breadSize;
-        this.bread     = bread;
-        this.toasted   = toasted;
-        addIfPresent(meats, meat1);
-        addIfPresent(meats, meat2);
-        addIfPresent(cheeses, cheese1);
-        addIfPresent(cheeses, cheese2);
-        addIfPresent(toppings, regularTopping1);
-        addIfPresent(toppings, regularTopping2);
-        addIfPresent(toppings, regularTopping3);
-        addIfPresent(sauces, sauce1);
-        addIfPresent(sauces, sauce2);
-    }
-
-    private void addIfPresent(ArrayList<Ingredients> list, Ingredients item) {
-        if (item != null) {
-            list.add(item);
-        }
     }
 
     // ---------- GETTERS / SETTERS ----------
@@ -84,20 +52,19 @@ public class Sandwich extends Product {
     public void setToasted(boolean toasted) {this.toasted = toasted;}
 
     // ---------- PRICING ----------
-    private int getSizeStep() {
-        return Math.max(1, breadSize / 4);
-    }
-
-    public BigDecimal getSandwichPrice() {
-        int step = getSizeStep();
+    @Override
+    public BigDecimal getPriceTotal() {
+        int step = Math.max(1, breadSize / 4);   // 4" = 1, 8" = 2, 12" = 3
+        BigDecimal stepValue = BigDecimal.valueOf(step);
         BigDecimal total = Ingredients.getPriceForSize(bread, step);
 
-        total = addPrices(total, meats, step);
-        total = addPrices(total, cheeses, step);
-        total = addPrices(total, toppings, step);   // $0, kept in case prices change
-        total = addPrices(total, sauces, step);
+        for (Ingredients meat : meats) {
+            total = total.add(Ingredients.getPriceForSize(meat, step));
+        }
+        for (Ingredients cheese : cheeses) {
+            total = total.add(Ingredients.getPriceForSize(cheese, step));
+        }
 
-        BigDecimal stepValue = BigDecimal.valueOf(step);
         if (extraMeat && !meats.isEmpty()) {
             total = total.add(meats.get(0).getPriceExtra().multiply(stepValue));
         }
@@ -107,20 +74,8 @@ public class Sandwich extends Product {
         return total;
     }
 
-    private BigDecimal addPrices(BigDecimal total, ArrayList<Ingredients> list, int step) {
-        for (Ingredients item : list) {
-            total = total.add(Ingredients.getPriceForSize(item, step));
-        }
-        return total;
-    }
-
-    @Override
-    public BigDecimal getPriceTotal() {
-        return getSandwichPrice();   // checkout and displayCart use this
-    }
-
     @Override
     public Product pickProduct(Product item) {
-        return null;
+        return null;   // required by Product
     }
 }
